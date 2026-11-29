@@ -50,6 +50,23 @@ test.describe("Test mode verse validation", () => {
     await expect(card.getByText(CORRECT_VERSE, { exact: true })).toBeVisible();
   });
 
+  test("quick mode accepts a misspelled verse when first letters match", async ({ page }) => {
+    const card = getCard(page);
+    await page.getByLabel("Quick Mode").check();
+
+    const quickTitle = "Assurance of Salvation"; // left exact; only the verse is garbled below
+    const quickVerse =
+      "Ad tis is t tmny: G hs gvn u etrnl lf, ad tis lf is i hs S. H wh hs t S hs lf; h wh ds nt hv t S o G ds nt hv lf.";
+
+    await card.locator('input[type="text"]').fill(quickTitle);
+    await card.locator("textarea").fill(quickVerse);
+    await card.getByRole("button", { name: "Check" }).click();
+
+    await expect(card.locator(".feedback")).toHaveText(
+      "Correct Answer! Well done!"
+    );
+  });
+
   test("clear resets the inputs and hides feedback", async ({ page }) => {
     const card = getCard(page);
     await card.locator('input[type="text"]').fill(CORRECT_TITLE);

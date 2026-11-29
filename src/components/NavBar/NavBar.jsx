@@ -9,7 +9,7 @@ import "./style.scss";
 
 /**
  * Renders NavBar component with enhanced pack selection
- * @params {testMode, setTestMode, selectedPacks, onPacksChange, packs, allVerses} props
+ * @params {testMode, setTestMode, quickMode, setQuickMode, selectedPacks, onPacksChange, packs, allVerses} props
  * @returns NavBar component
  */
 const NavBar = (props) => {
@@ -17,6 +17,8 @@ const NavBar = (props) => {
     isTestMode,
     testMode,
     setTestMode,
+    quickMode,
+    setQuickMode,
     selectedPacks,
     onPacksChange,
     packs,
@@ -54,6 +56,13 @@ const NavBar = (props) => {
                   label="Test Mode"
                   checked={testMode}
                   onChange={() => setTestMode(!testMode)}
+                />
+                <Form.Check
+                  type="switch"
+                  id="quick-mode-switch"
+                  label="Quick Mode"
+                  checked={quickMode}
+                  onChange={() => setQuickMode(!quickMode)}
                 />
               </>
             ) : (

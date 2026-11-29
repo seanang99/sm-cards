@@ -78,13 +78,20 @@
   }
 }
 
-.corrections-title {
+.correction-title {
   font-weight: 600;
   color: black;
 }
 
-.corrections-verse {
+.correction-verse {
   margin: 0.4rem, 0
+}
+
+.feedback-accuracy {
+  margin: 0 0 0.4rem;
+  font-size: small;
+  font-weight: 300;
+  color: grey;
 }
 
 
