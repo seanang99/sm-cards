@@ -67,6 +67,55 @@ test.describe("Test mode verse validation", () => {
     );
   });
 
+  test("typing live-marks a typo as a tolerated match and an extra word as wrong", async ({ page }) => {
+    const card = getCard(page);
+    const textarea = card.locator("textarea");
+
+    // "testimny" is a one-character deletion from "testimony" - within the
+    // typo tolerance for a word this long, so it should show as a typo, not
+    // as fully wrong.
+    await textarea.fill("And this is the testimny");
+    await expect(card.locator(".word-feedback .word")).toHaveCount(5);
+    await expect(card.locator(".word-feedback .word").nth(4)).toHaveClass(
+      /word__typo/
+    );
+
+    // Appending a word the verse doesn't contain should mark it as extra.
+    await textarea.fill("And this is the testimony extraword");
+    await expect(card.locator(".word-feedback .word")).toHaveCount(6);
+    await expect(card.locator(".word-feedback .word").nth(5)).toHaveClass(
+      /word__extra/
+    );
+  });
+
+  test("verse match % updates live while typing", async ({ page }) => {
+    const card = getCard(page);
+    const textarea = card.locator("textarea");
+
+    await textarea.fill("And this is the testimony God has given us eternal life and this life is in his Son He who has the Son has life he who does not have the Son of God does not have life");
+    await expect(card.locator(".live-accuracy")).toHaveText("100% verse match");
+
+    await textarea.fill("And this is the testimony");
+    await expect(card.locator(".live-accuracy")).not.toHaveText("100% verse match");
+    // Correct answer stays hidden until Check is clicked.
+    await expect(card.locator(".correction-verse")).toHaveCount(0);
+  });
+
+  test("show hint reveals masked first letters for title and verse", async ({ page }) => {
+    const card = getCard(page);
+    await expect(card.locator(".hint-text")).toHaveCount(0);
+
+    await card.getByLabel("Show Hint").check();
+
+    await expect(card.locator(".hint-text")).toHaveCount(2);
+    await expect(card.locator(".hint-text").first()).toContainText(
+      "Title hint: a"
+    );
+    await expect(card.locator(".hint-text").last()).toContainText(
+      "Verse hint: a"
+    );
+  });
+
   test("clear resets the inputs and hides feedback", async ({ page }) => {
     const card = getCard(page);
     await card.locator('input[type="text"]').fill(CORRECT_TITLE);

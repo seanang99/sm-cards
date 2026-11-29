@@ -94,6 +94,36 @@
   color: grey;
 }
 
+.hint-text {
+  margin: 0 0 0.4rem;
+  font-size: small;
+  font-weight: 300;
+  letter-spacing: 0.05rem;
+  color: grey;
+}
+
+.word-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.4rem 0;
+}
+
+.word {
+  &__correct {
+    color: green;
+  }
+
+  &__typo {
+    color: darkorange;
+  }
+
+  &__extra {
+    color: red;
+    text-decoration: line-through;
+  }
+}
+
 
 @media screen and (max-width: 420px) {
   .card-body {
