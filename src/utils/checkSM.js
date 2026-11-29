@@ -117,11 +117,31 @@ export function findLongestCommonWordSequence(expectedTokens, userTokens, isEqua
     return { matchedCount: dp[m][n], userTokenStatuses };
 }
 
-const alignAndScore = ({ title, verse, userTitle, userVerse }, isEqual) => {
+// Quick mode: a single run-together token ("atittghg...") is read as a
+// string of initials, one per word, so users needn't type spaces.
+const quickTokenize = (str) => {
+    const tokens = tokenize(str);
+    return tokens.length === 1 ? tokens[0].split("") : tokens;
+};
+
+/**
+ * Live verse accuracy (0-100) for the in-progress input, using the same
+ * tokenizing/alignment as the final check.
+ */
+export function verseAccuracy(verse, userVerse, quickMode) {
+    const expected = tokenize(verse);
+    if (!expected.length) return 100;
+    const user = quickMode ? quickTokenize(userVerse) : tokenize(userVerse);
+    const isEqual = quickMode ? firstLetterMatch : wordsMatch;
+    const { matchedCount } = findLongestCommonWordSequence(expected, user, isEqual);
+    return Math.round((matchedCount / expected.length) * 100);
+}
+
+const alignAndScore = ({ title, verse, userTitle, userVerse }, isEqual, tokenizeUser = tokenize) => {
     const cTitleTokens = tokenize(title);
-    const uTitleTokens = tokenize(userTitle);
+    const uTitleTokens = tokenizeUser(userTitle);
     const cVerseTokens = tokenize(verse);
-    const uVerseTokens = tokenize(userVerse);
+    const uVerseTokens = tokenizeUser(userVerse);
 
     const titleAlignment = findLongestCommonWordSequence(cTitleTokens, uTitleTokens, isEqual);
     const verseAlignment = findLongestCommonWordSequence(cVerseTokens, uVerseTokens, isEqual);
@@ -175,7 +195,7 @@ export const checkTitleAndVerseQuick = (props) => {
         return;
     }
 
-    return alignAndScore({ title, verse, userTitle, userVerse }, firstLetterMatch);
+    return alignAndScore({ title, verse, userTitle, userVerse }, firstLetterMatch, quickTokenize);
 };
 
 // ---- Legacy helpers ----

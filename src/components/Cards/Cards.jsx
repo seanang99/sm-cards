@@ -6,6 +6,7 @@ import {
   tokenize,
   wordsMatch,
   findLongestCommonWordSequence,
+  verseAccuracy,
 } from "../../utils/checkSM";
 
 import "./style.scss";
@@ -32,18 +33,24 @@ const Cards = (props) => {
   const [isCorrect, setIsCorrect] = useState();
   const [showHint, setShowHint] = useState(false);
   const [wordStatuses, setWordStatuses] = useState([]);
+  const [liveAccuracy, setLiveAccuracy] = useState(0);
 
   // Proper-mode-only live feedback: debounce the in-progress verse so we're
   // not re-running the alignment on every keystroke, then tag each typed
   // word as correct / a tolerated typo / extra (not part of the alignment).
   useEffect(() => {
-    if (!test || quickMode) {
+    if (!test) {
       return;
     }
 
     const handle = setTimeout(() => {
       if (!userVerse.trim()) {
         setWordStatuses([]);
+        setLiveAccuracy(0);
+        return;
+      }
+      setLiveAccuracy(verseAccuracy(content, userVerse, quickMode));
+      if (quickMode) {
         return;
       }
       const { userTokenStatuses } = findLongestCommonWordSequence(
@@ -80,7 +87,7 @@ const Cards = (props) => {
   };
 
   const handleFeedback = (isCorrect, title, content) => {
-    const { correctTitle, correctVerse, correct, titleAccuracy, verseAccuracy } = isCorrect;
+    const { correctTitle, correctVerse, correct, titleAccuracy } = isCorrect;
     let feedback = "";
 
     if (!correctTitle && !correctVerse) {
@@ -100,11 +107,6 @@ const Cards = (props) => {
         <p className={`feedback ${divClassName}`}>{feedback}</p>
         {!correctTitle ? (
           <p className="feedback-accuracy">{titleAccuracy}% title match</p>
-        ) : (
-          <></>
-        )}
-        {!correctVerse ? (
-          <p className="feedback-accuracy">{verseAccuracy}% verse match</p>
         ) : (
           <></>
         )}
@@ -130,6 +132,7 @@ const Cards = (props) => {
     // Reset any warnings and hide correct answer
     setSubmitted(false);
     setWordStatuses([]);
+    setLiveAccuracy(0);
   };
 
   return (
@@ -192,6 +195,11 @@ const Cards = (props) => {
               >
                 Verse cannot be blank
               </p>
+              {userVerse.trim() ? (
+                <p className="feedback-accuracy live-accuracy">{liveAccuracy}% verse match</p>
+              ) : (
+                <></>
+              )}
               {!quickMode && userVerse.trim() ? (
                 <div className="word-feedback">
                   {wordStatuses.map((status, idx) => {

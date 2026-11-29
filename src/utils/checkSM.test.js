@@ -1,4 +1,5 @@
 import {
+  verseAccuracy,
     checkTitleAndVerse,
     checkTitleAndVerseQuick,
     findLCS,
@@ -233,3 +234,21 @@ describe('FindLongestCommonSubsequence', () => {
         expect(findLCS(alternateVerse, defaultVerse)).toEqual({ longestSubstring: " God has given us eternal life, and this life is in his Son. ", index: 12 });
     })
 })
+describe("quick mode initials without spaces", () => {
+  const verse = "And this is the testimony: God has given us eternal life, and this life is in his Son. He who has the Son has life; he who does not have the Son of God does not have life.";
+  const initials = "atittghguelatliihshwhtshlhwdnhtsogdnhl";
+
+  it("scores a run-together initials string as 100%", () => {
+    expect(verseAccuracy(verse, initials, true)).toBe(100);
+    const res = checkTitleAndVerseQuick({ title: "Can be assured", verse, userTitle: "cba", userVerse: initials });
+    expect(res.correctVerse).toBe(true);
+  });
+
+  it("scores the spaced form the same", () => {
+    expect(verseAccuracy(verse, initials.split("").join(" "), true)).toBe(100);
+  });
+
+  it("reports the user's reported string (one wrong initial) as near 100%", () => {
+    expect(verseAccuracy(verse, "atittghguelatlinhshwhtshlhwdnhtsogdnhl", true)).toBeGreaterThanOrEqual(95);
+  });
+});

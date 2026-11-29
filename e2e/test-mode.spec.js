@@ -88,6 +88,19 @@ test.describe("Test mode verse validation", () => {
     );
   });
 
+  test("verse match % updates live while typing", async ({ page }) => {
+    const card = getCard(page);
+    const textarea = card.locator("textarea");
+
+    await textarea.fill("And this is the testimony God has given us eternal life and this life is in his Son He who has the Son has life he who does not have the Son of God does not have life");
+    await expect(card.locator(".live-accuracy")).toHaveText("100% verse match");
+
+    await textarea.fill("And this is the testimony");
+    await expect(card.locator(".live-accuracy")).not.toHaveText("100% verse match");
+    // Correct answer stays hidden until Check is clicked.
+    await expect(card.locator(".correction-verse")).toHaveCount(0);
+  });
+
   test("show hint reveals masked first letters for title and verse", async ({ page }) => {
     const card = getCard(page);
     await expect(card.locator(".hint-text")).toHaveCount(0);
