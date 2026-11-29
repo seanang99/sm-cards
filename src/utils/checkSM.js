@@ -117,11 +117,15 @@ export function findLongestCommonWordSequence(expectedTokens, userTokens, isEqua
     return { matchedCount: dp[m][n], userTokenStatuses };
 }
 
-// Quick mode: a single run-together token ("atittghg...") is read as a
-// string of initials, one per word, so users needn't type spaces.
-const quickTokenize = (str) => {
-    const tokens = tokenize(str);
-    return tokens.length === 1 ? tokens[0].split("") : tokens;
+// Quick mode: the user may type words ("And this is") or bare initials with
+// or without spaces ("a t i" / "ati"). Whichever reading yields a token
+// count closer to the expected word count wins: spaceless initials give ~1
+// letter per expected word, while real words give ~1 token per word.
+const quickTokenize = (str, expected) => {
+    const words = tokenize(str);
+    const letters = words.join("").split("");
+    const gap = (user) => Math.abs(user.length - expected.length);
+    return gap(letters) < gap(words) ? letters : words;
 };
 
 /**
@@ -131,17 +135,17 @@ const quickTokenize = (str) => {
 export function verseAccuracy(verse, userVerse, quickMode) {
     const expected = tokenize(verse);
     if (!expected.length) return 100;
-    const user = quickMode ? quickTokenize(userVerse) : tokenize(userVerse);
+    const user = quickMode ? quickTokenize(userVerse, expected) : tokenize(userVerse);
     const isEqual = quickMode ? firstLetterMatch : wordsMatch;
     const { matchedCount } = findLongestCommonWordSequence(expected, user, isEqual);
     return Math.round((matchedCount / expected.length) * 100);
 }
 
-const alignAndScore = ({ title, verse, userTitle, userVerse }, isEqual, tokenizeUser = tokenize) => {
+const alignAndScore = ({ title, verse, userTitle, userVerse }, isEqual, tokenizeUser = (str) => tokenize(str)) => {
     const cTitleTokens = tokenize(title);
-    const uTitleTokens = tokenizeUser(userTitle);
     const cVerseTokens = tokenize(verse);
-    const uVerseTokens = tokenizeUser(userVerse);
+    const uTitleTokens = tokenizeUser(userTitle, cTitleTokens);
+    const uVerseTokens = tokenizeUser(userVerse, cVerseTokens);
 
     const titleAlignment = findLongestCommonWordSequence(cTitleTokens, uTitleTokens, isEqual);
     const verseAlignment = findLongestCommonWordSequence(cVerseTokens, uVerseTokens, isEqual);

@@ -248,6 +248,11 @@ describe("quick mode initials without spaces", () => {
     expect(verseAccuracy(verse, initials.split("").join(" "), true)).toBe(100);
   });
 
+  it("handles partial spacing and full words in quick mode", () => {
+    expect(verseAccuracy(verse, "atit tghg uelat liihshwh tshlhwdnhtsogdnhl", true)).toBe(100);
+    expect(verseAccuracy(verse, verse, true)).toBe(100);
+  });
+
   it("reports the user's reported string (one wrong initial) as near 100%", () => {
     expect(verseAccuracy(verse, "atittghguelatlinhshwhtshlhwdnhtsogdnhl", true)).toBeGreaterThanOrEqual(95);
   });
