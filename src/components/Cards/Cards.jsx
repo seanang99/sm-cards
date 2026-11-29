@@ -1,16 +1,16 @@
 import React, { useState } from "react";
 import { Button, Card, Form } from "react-bootstrap";
-import { checkTitleAndVerse } from "../../utils/checkSM";
+import { checkTitleAndVerse, checkTitleAndVerseQuick } from "../../utils/checkSM";
 
 import "./style.scss";
 
 /**
  * Renders card component with the customisable props
- * @params {title, subtitles, content, test, packDescription} props
+ * @params {title, subtitles, content, test, packDescription, quickMode} props
  * @returns Card component
  */
 const Cards = (props) => {
-  const { title, subtitle, content, test, packDescription } = props;
+  const { title, subtitle, content, test, packDescription, quickMode } = props;
 
   const [userTitle, setUserTitle] = useState("");
   const [userVerse, setUserVerse] = useState("");
@@ -26,7 +26,7 @@ const Cards = (props) => {
       userTitle,
       userVerse,
     };
-    const res = checkTitleAndVerse(data);
+    const res = quickMode ? checkTitleAndVerseQuick(data) : checkTitleAndVerse(data);
     setIsCorrect(res);
   };
 
@@ -42,7 +42,7 @@ const Cards = (props) => {
   };
 
   const handleFeedback = (isCorrect, title, content) => {
-    const { correctTitle, correctVerse, correct } = isCorrect;
+    const { correctTitle, correctVerse, correct, titleAccuracy, verseAccuracy } = isCorrect;
     let feedback = "";
 
     if (!correctTitle && !correctVerse) {
@@ -60,6 +60,16 @@ const Cards = (props) => {
     return (
       <>
         <p className={`feedback ${divClassName}`}>{feedback}</p>
+        {!correctTitle ? (
+          <p className="feedback-accuracy">{titleAccuracy}% title match</p>
+        ) : (
+          <></>
+        )}
+        {!correctVerse ? (
+          <p className="feedback-accuracy">{verseAccuracy}% verse match</p>
+        ) : (
+          <></>
+        )}
         {!correctTitle ? (
           <div className={`correction-title ${divClassName}`}>{title}</div>
         ) : (

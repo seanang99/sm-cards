@@ -9,6 +9,7 @@ import "./style.scss";
 
 const HomePage = () => {
   const [testMode, setTestMode] = useState(false);
+  const [quickMode, setQuickMode] = useState(false);
   const [packs, setPacks] = useState([]);
   const [allVerses, setAllVerses] = useState([]);
   const [verses, setVerses] = useState([]);
@@ -62,6 +63,8 @@ const HomePage = () => {
           isTestMode={true}
           testMode={testMode}
           setTestMode={setTestMode}
+          quickMode={quickMode}
+          setQuickMode={setQuickMode}
           selectedPacks={selectedPacks}
           onPacksChange={handlePacksChange}
           packs={packs}
@@ -79,6 +82,7 @@ const HomePage = () => {
                   <Cards
                     key={`${v.id} + ${v.memory_pack}`}
                     test={testMode}
+                    quickMode={quickMode}
                     title={v.title}
                     subtitle={v.reference}
                     packDescription={v.pack_description}

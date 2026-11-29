@@ -1,4 +1,12 @@
-import { checkTitleAndVerse, findLCS, findLongestCommonSubsequence } from './checkSM';
+import {
+    checkTitleAndVerse,
+    checkTitleAndVerseQuick,
+    findLCS,
+    findLongestCommonSubsequence,
+    levenshteinDistance,
+    wordsMatch,
+    firstLetterMatch,
+} from './checkSM';
 
 describe('checkSM', () => {
 
@@ -23,7 +31,7 @@ describe('checkSM', () => {
         }
 
         const res = checkTitleAndVerse(data)
-        const ex_res = { correct: true, correctTitle: true, correctVerse: true }
+        const ex_res = { correct: true, correctTitle: true, correctVerse: true, titleAccuracy: 100, verseAccuracy: 100 }
 
         expect(res).toEqual(ex_res);
     })
@@ -37,7 +45,7 @@ describe('checkSM', () => {
         }
 
         const res = checkTitleAndVerse(data)
-        const ex_res = { correct: false, correctTitle: false, correctVerse: true }
+        const ex_res = { correct: false, correctTitle: false, correctVerse: true, titleAccuracy: 67, verseAccuracy: 100 }
 
         expect(res).toEqual(ex_res);
     })
@@ -51,7 +59,7 @@ describe('checkSM', () => {
         }
 
         const res = checkTitleAndVerse(data)
-        const ex_res = { correct: false, correctTitle: true, correctVerse: false }
+        const ex_res = { correct: false, correctTitle: true, correctVerse: false, titleAccuracy: 100, verseAccuracy: 14 }
 
         expect(res).toEqual(ex_res);
     })
@@ -65,7 +73,7 @@ describe('checkSM', () => {
         }
 
         const res = checkTitleAndVerse(data)
-        const ex_res = { correct: false, correctTitle: true, correctVerse: false }
+        const ex_res = { correct: false, correctTitle: true, correctVerse: false, titleAccuracy: 100, verseAccuracy: 97 }
 
         expect(res).toEqual(ex_res);
     })
@@ -79,7 +87,7 @@ describe('checkSM', () => {
         }
 
         const res = checkTitleAndVerse(data)
-        const ex_res = { correct: false, correctTitle: true, correctVerse: false }
+        const ex_res = { correct: false, correctTitle: true, correctVerse: false, titleAccuracy: 100, verseAccuracy: 100 }
 
         expect(res).toEqual(ex_res);
     })
@@ -94,8 +102,109 @@ describe('checkSM', () => {
         }
 
         const res = checkTitleAndVerse(data)
-        const ex_res = { correct: false, correctTitle: false, correctVerse: false }
+        const ex_res = { correct: false, correctTitle: false, correctVerse: false, titleAccuracy: 67, verseAccuracy: 14 }
         expect(res).toEqual(ex_res);
+    })
+
+    test('a single-character typo in one word is still marked correct (typo tolerance)', () => {
+        // "life" -> "lifee" (one inserted letter), everything else exact
+        const typo_userVerse = "And this is the testimony: God has given us eternal life, and this life is in his Son. Whoever has the Son has lifee; whoever does not have the Son of God does not have life."
+        const data = {
+            title: defaultTitle,
+            verse: defaultVerse,
+            userTitle: correct_userTitle,
+            userVerse: typo_userVerse,
+        }
+
+        const res = checkTitleAndVerse(data)
+        const ex_res = { correct: true, correctTitle: true, correctVerse: true, titleAccuracy: 100, verseAccuracy: 100 }
+
+        expect(res).toEqual(ex_res);
+    })
+
+    test('a word-order swap (no missing/extra words) is marked incorrect', () => {
+        // "this is" swapped to "is this", nothing added or removed
+        const swapped_userVerse = "And is this the testimony: God has given us eternal life, and this life is in his Son. Whoever has the Son has life; whoever does not have the Son of God does not have life."
+        const data = {
+            title: defaultTitle,
+            verse: defaultVerse,
+            userTitle: correct_userTitle,
+            userVerse: swapped_userVerse,
+        }
+
+        const res = checkTitleAndVerse(data)
+        const ex_res = { correct: false, correctTitle: true, correctVerse: false, titleAccuracy: 100, verseAccuracy: 97 }
+
+        expect(res).toEqual(ex_res);
+    })
+
+    test('quick mode marks a fully misspelled verse correct when every first letter matches', () => {
+        const camelHump_userVerse = "Ad tis is t tmny: G hs gvn u etrnl lf, ad tis lf is i hs S. Wvr hs t S hs lf; wvr ds nt hv t S o G ds nt hv lf."
+        const data = {
+            title: defaultTitle,
+            verse: defaultVerse,
+            userTitle: correct_userTitle,
+            userVerse: camelHump_userVerse,
+        }
+
+        const quickRes = checkTitleAndVerseQuick(data)
+        expect(quickRes).toEqual({ correct: true, correctTitle: true, correctVerse: true, titleAccuracy: 100, verseAccuracy: 100 })
+
+        // The same heavily-misspelled input must still fail under the strict Proper-mode check
+        const properRes = checkTitleAndVerse(data)
+        expect(properRes.correct).toBe(false)
+    })
+
+    test('quick mode marks a verse incorrect when a first letter is wrong', () => {
+        const data = {
+            title: defaultTitle,
+            verse: defaultVerse,
+            userTitle: correct_userTitle,
+            userVerse: wrong_userVerse,
+        }
+
+        const res = checkTitleAndVerseQuick(data)
+        const ex_res = { correct: false, correctTitle: true, correctVerse: false, titleAccuracy: 100, verseAccuracy: 33 }
+
+        expect(res).toEqual(ex_res);
+    })
+})
+
+describe('levenshteinDistance', () => {
+    test('identical strings have distance 0', () => {
+        expect(levenshteinDistance('life', 'life')).toBe(0);
+    })
+
+    test('counts a single insertion as distance 1', () => {
+        expect(levenshteinDistance('life', 'lifee')).toBe(1);
+    })
+
+    test('counts a transposition as distance 2 (no transposition operation)', () => {
+        expect(levenshteinDistance('life', 'lief')).toBe(2);
+    })
+})
+
+describe('wordsMatch', () => {
+    test('short words (<=2 chars) require an exact match', () => {
+        expect(wordsMatch('he', 'be')).toBe(false);
+        expect(wordsMatch('he', 'he')).toBe(true);
+    })
+
+    test('medium words (3-5 chars) tolerate a single edit', () => {
+        expect(wordsMatch('life', 'lifee')).toBe(true);
+        expect(wordsMatch('life', 'lief')).toBe(false); // distance 2, over tolerance
+    })
+
+    test('long words (>5 chars) tolerate up to two edits', () => {
+        expect(wordsMatch('testimony', 'testimny')).toBe(true); // distance 1
+        expect(wordsMatch('testimony', 'salvation')).toBe(false);
+    })
+})
+
+describe('firstLetterMatch', () => {
+    test('matches on first letter regardless of the rest of the word', () => {
+        expect(firstLetterMatch('testimony', 'tmny')).toBe(true);
+        expect(firstLetterMatch('testimony', 'salvation')).toBe(false);
     })
 })
 
