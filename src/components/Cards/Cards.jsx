@@ -1,8 +1,20 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Button, Card, Form } from "react-bootstrap";
-import { checkTitleAndVerse, checkTitleAndVerseQuick } from "../../utils/checkSM";
+import {
+  checkTitleAndVerse,
+  checkTitleAndVerseQuick,
+  tokenize,
+  wordsMatch,
+  findLongestCommonWordSequence,
+} from "../../utils/checkSM";
 
 import "./style.scss";
+
+const LIVE_FEEDBACK_DEBOUNCE_MS = 250;
+
+// Masks a word to its first letter, e.g. "testimony" -> "t________".
+const maskWord = (word) => word[0] + "_".repeat(word.length - 1);
+const buildHint = (str) => tokenize(str).map(maskWord).join(" ");
 
 /**
  * Renders card component with the customisable props
@@ -18,6 +30,32 @@ const Cards = (props) => {
   const [validateVerse, setValidateVerse] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [isCorrect, setIsCorrect] = useState();
+  const [showHint, setShowHint] = useState(false);
+  const [wordStatuses, setWordStatuses] = useState([]);
+
+  // Proper-mode-only live feedback: debounce the in-progress verse so we're
+  // not re-running the alignment on every keystroke, then tag each typed
+  // word as correct / a tolerated typo / extra (not part of the alignment).
+  useEffect(() => {
+    if (!test || quickMode) {
+      return;
+    }
+
+    const handle = setTimeout(() => {
+      if (!userVerse.trim()) {
+        setWordStatuses([]);
+        return;
+      }
+      const { userTokenStatuses } = findLongestCommonWordSequence(
+        tokenize(content),
+        tokenize(userVerse),
+        wordsMatch
+      );
+      setWordStatuses(userTokenStatuses);
+    }, LIVE_FEEDBACK_DEBOUNCE_MS);
+
+    return () => clearTimeout(handle);
+  }, [userVerse, content, test, quickMode]);
 
   const markTitleAndVerse = () => {
     const data = {
@@ -91,7 +129,7 @@ const Cards = (props) => {
 
     // Reset any warnings and hide correct answer
     setSubmitted(false);
-
+    setWordStatuses([]);
   };
 
   return (
@@ -116,6 +154,26 @@ const Cards = (props) => {
               </p>
             </Form.Group>
 
+            {!quickMode ? (
+              <Form.Check
+                type="checkbox"
+                id="show-hint-checkbox"
+                label="Show Hint"
+                checked={showHint}
+                onChange={() => setShowHint(!showHint)}
+              />
+            ) : (
+              <></>
+            )}
+            {!quickMode && showHint ? (
+              <>
+                <p className="hint-text">Title hint: {buildHint(title)}</p>
+                <p className="hint-text">Verse hint: {buildHint(content)}</p>
+              </>
+            ) : (
+              <></>
+            )}
+
             <Form.Group controlId="Form.ControlVerse">
               <Form.Label>Verse</Form.Label>
               <Form.Control
@@ -134,6 +192,24 @@ const Cards = (props) => {
               >
                 Verse cannot be blank
               </p>
+              {!quickMode && userVerse.trim() ? (
+                <div className="word-feedback">
+                  {wordStatuses.map((status, idx) => {
+                    const wordClass = !status.matched
+                      ? "word__extra"
+                      : status.exact
+                        ? "word__correct"
+                        : "word__typo";
+                    return (
+                      <span key={idx} className={`word ${wordClass}`}>
+                        {status.word}
+                      </span>
+                    );
+                  })}
+                </div>
+              ) : (
+                <></>
+              )}
             </Form.Group>
 
             <Button
