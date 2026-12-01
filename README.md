@@ -3,7 +3,7 @@
 
 Live Site: [reviewscripture.netlify.app](reviewscripture.netlify.app)
 
-Welcome to my project: Review Scripture, a scripture memory verse validator to help God's people hide his word in their hearts. This was a mini project used to introduce React to beginners learning web-application development for the Uni Navigators Computer Training Programme, Fall 2022. 
+Welcome to my project: Review Scripture, a scripture memory verse validator to help God's people hide his word in their hearts. This was a mini project used to introduce React to beginners learning web-application development in 2022. 
 
 I have since taken over the code base and plan to extend the application's function to serve a wider audience. Here are some verses from the bible that strengthened my conviction for this project! I hope they will encourage you too! 
 
@@ -21,8 +21,8 @@ ___
 1. View memory bible verses according to TMS 60 (Topical Memory System) `✅`
 2. Filter by memory packs `✅`
 3. Test Mode which hides the title and verse and replaces it with input for the user to test themselves. `✅`
-4. Add new verses from DEP 242 `[in-progress]`
-5. Improve filtering of memory packs, allow multi-select
+4. Add new verses from DEP 242 `✅`
+5. Improve filtering of memory packs, allow multi-select `✅`
 6. Scroll-to-top button
 
 ### Testing & Gamification
@@ -34,8 +34,7 @@ ___
 6. Fast testing
 
 ### Scoring
-1. Validate input based on Uni Navigators Scripture Memory Contest rules `[to-do]`
-2. Scoring Mechanism `[to-do]`
+1. Scoring Mechanism `[to-do]`
 
 _Note: Verses are in NIV 84._
 
