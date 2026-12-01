@@ -16,9 +16,9 @@ const LIVE_FEEDBACK_DEBOUNCE_MS = 250;
 
 // Masks a word to its first letter, e.g. "testimony" -> "t________".
 const maskWord = (word) => word[0] + "_".repeat(word.length - 1);
-// First `revealed` words shown in full, the rest masked.
-const buildHint = (str, revealed = 0) =>
-  tokenize(str).map((w, i) => (i < revealed ? w : maskWord(w))).join(" ");
+// Words whose index is in `revealed` shown in full, the rest masked.
+const buildHint = (str, revealed = []) =>
+  tokenize(str).map((w, i) => (revealed.includes(i) ? w : maskWord(w))).join(" ");
 
 /**
  * Renders card component with the customisable props
@@ -34,7 +34,7 @@ const Cards = (props) => {
   const [validateVerse, setValidateVerse] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [isCorrect, setIsCorrect] = useState();
-  // null = hint not requested; otherwise number of verse words revealed.
+  // null = hint not requested; otherwise indices of revealed verse words.
   const [hintRevealed, setHintRevealed] = useState(null);
   const [wordStatuses, setWordStatuses] = useState([]);
   const [liveAccuracy, setLiveAccuracy] = useState(0);
@@ -130,8 +130,12 @@ const Cards = (props) => {
 
   const verseWordCount = tokenize(content).length;
   const handleHint = () => {
+    const revealed = hintRevealed || [];
+    const hidden = Array.from({ length: verseWordCount }, (_, i) => i).filter((i) => !revealed.includes(i));
     const step = 1 + Math.floor(Math.random() * hintMaxStep(verseWordCount));
-    setHintRevealed(Math.min(verseWordCount, (hintRevealed || 0) + step));
+    // Fisher-Yates-lite: shuffle the hidden indices, take `step` of them.
+    hidden.sort(() => Math.random() - 0.5);
+    setHintRevealed([...revealed, ...hidden.slice(0, step)]);
   };
 
   const handleClear = () => {
@@ -173,7 +177,7 @@ const Cards = (props) => {
                 variant="outline-secondary"
                 size="sm"
                 onClick={handleHint}
-                disabled={hintRevealed >= verseWordCount}
+                disabled={hintRevealed !== null && hintRevealed.length >= verseWordCount}
               >
                 Hint
               </Button>

@@ -109,9 +109,11 @@ test.describe("Test mode verse validation", () => {
     await hint.click();
     await expect(card.locator(".hint-text")).toHaveCount(2);
     await expect(card.locator(".hint-text").first()).toContainText("Title hint: a");
-    // 33-word verse: first click reveals 1-4 words, never the whole verse.
-    await expect(card.locator(".hint-text").last()).toContainText(/^Verse hint: and /);
-    await expect(card.locator(".hint-text").last()).toContainText("_");
+    // 33-word verse: first click reveals 1-4 words (random positions), never the whole verse.
+    const verseHint = (await card.locator(".hint-text").last().innerText()).replace("Verse hint: ", "");
+    const revealedCount = verseHint.split(" ").filter((w) => !w.includes("_")).length;
+    expect(revealedCount).toBeGreaterThanOrEqual(1);
+    expect(revealedCount).toBeLessThanOrEqual(4);
 
     while (await hint.isEnabled()) await hint.click();
     await expect(card.locator(".hint-text").last()).not.toContainText("_");
