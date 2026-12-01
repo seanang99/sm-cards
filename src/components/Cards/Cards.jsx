@@ -141,6 +141,7 @@ const Cards = (props) => {
 
     // Reset any warnings and hide correct answer
     setSubmitted(false);
+    setHintRevealed(null);
     setWordStatuses([]);
     setLiveAccuracy(0);
   };

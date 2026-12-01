@@ -123,8 +123,12 @@ test.describe("Test mode verse validation", () => {
     await card.locator("textarea").fill(CORRECT_VERSE);
     await card.getByRole("button", { name: "Check" }).click();
     await expect(card.locator(".feedback")).toBeVisible();
+    await card.getByRole("button", { name: "Hint" }).click();
+    await expect(card.locator(".hint-text")).toHaveCount(2);
 
     await card.getByRole("button", { name: "Clear" }).click();
+
+    await expect(card.locator(".hint-text")).toHaveCount(0);
 
     await expect(card.locator(".feedback")).toHaveCount(0);
     await expect(card.locator('input[type="text"]')).toHaveValue("");
