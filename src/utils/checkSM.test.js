@@ -264,3 +264,28 @@ describe("hintMaxStep", () => {
     expect([1, 3, 10, 11, 21, 33, 41, 200].map(hintMaxStep)).toEqual([1, 1, 1, 2, 3, 4, 5, 5]);
   });
 });
+
+describe("quick mode on very short verses", () => {
+  it("reads 'jw' as initials for a 2-word verse", () => {
+    expect(verseAccuracy("Jesus wept", "jw", true)).toBe(100);
+  });
+
+  it("reads a single real word as a word, not letters", () => {
+    expect(verseAccuracy("Jesus wept", "Jesus", true)).toBe(50);
+  });
+
+  it("scores 'ati' as initials for a 3-word verse", () => {
+    expect(verseAccuracy("And this is", "ati", true)).toBe(100);
+  });
+
+  it("ties between words and letters resolve to words", () => {
+    // 3-word verse, 2 real words typed: word and letter readings are equally far from 3 tokens
+    expect(verseAccuracy("He is risen", "he is", true)).toBe(67);
+  });
+
+  it("handles a 1-word verse", () => {
+    expect(verseAccuracy("Amen", "a", true)).toBe(100);
+    expect(verseAccuracy("Amen", "amen", true)).toBe(100);
+    expect(verseAccuracy("Amen", "x", true)).toBe(0);
+  });
+});
