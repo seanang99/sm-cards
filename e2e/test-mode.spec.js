@@ -119,6 +119,20 @@ test.describe("Test mode verse validation", () => {
     await expect(card.locator(".hint-text").last()).not.toContainText("_");
   });
 
+  test("quick mode hint reveals random full words with blanks, no title hint", async ({ page }) => {
+    const card = getCard(page);
+    await page.getByLabel("Quick Mode").check();
+    const hint = card.getByRole("button", { name: "Hint" });
+
+    await hint.click();
+    await expect(card.locator(".hint-text")).toHaveCount(1);
+    const words = (await card.locator(".hint-text").innerText()).replace("Verse hint: ", "").split(" ");
+    const revealed = words.filter((w) => w !== "___").length;
+    expect(revealed).toBeGreaterThanOrEqual(1);
+    expect(revealed).toBeLessThanOrEqual(4);
+    expect(words.length - revealed).toBeGreaterThan(0);
+  });
+
   test("clear resets the inputs and hides feedback", async ({ page }) => {
     const card = getCard(page);
     await card.locator('input[type="text"]').fill(CORRECT_TITLE);
