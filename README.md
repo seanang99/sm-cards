@@ -21,8 +21,8 @@ ___
 1. View memory bible verses according to TMS 60 (Topical Memory System) `✅`
 2. Filter by memory packs `✅`
 3. Test Mode which hides the title and verse and replaces it with input for the user to test themselves. `✅`
-4. Add new verses from DEP 242 `[in-progress]`
-5. Improve filtering of memory packs, allow multi-select
+4. Add new verses from DEP 242 `✅`
+5. Improve filtering of memory packs, allow multi-select `✅`
 6. Scroll-to-top button
 
 ### Testing & Gamification
