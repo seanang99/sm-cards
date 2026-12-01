@@ -202,6 +202,11 @@ export const checkTitleAndVerseQuick = (props) => {
     return alignAndScore({ title, verse, userTitle, userVerse }, firstLetterMatch, quickTokenize);
 };
 
+/**
+ * Max words one Hint click may reveal: ~10% of the verse, between 1 and 5.
+ */
+export const hintMaxStep = (wordCount) => Math.min(5, Math.max(1, Math.ceil(wordCount * 0.1)));
+
 // ---- Legacy helpers ----
 // Kept for their own tests below; NOT used by the checks above.
 // findLongestCommonSubsequence computes the longest *contiguous* common

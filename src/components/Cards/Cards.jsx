@@ -7,15 +7,17 @@ import {
   wordsMatch,
   findLongestCommonWordSequence,
   verseAccuracy,
+  hintMaxStep,
 } from "../../utils/checkSM";
 
 import "./style.scss";
 
 const LIVE_FEEDBACK_DEBOUNCE_MS = 250;
 
-// Masks a word to its first letter, e.g. "testimony" -> "t________".
-const maskWord = (word) => word[0] + "_".repeat(word.length - 1);
-const buildHint = (str) => tokenize(str).map(maskWord).join(" ");
+// Words whose index is in `revealed` shown in full, the rest blanked ("___",
+// no first letter, no length).
+const buildHint = (str, revealed = []) =>
+  tokenize(str).map((w, i) => (revealed.includes(i) ? w : "___")).join(" ");
 
 /**
  * Renders card component with the customisable props
@@ -31,7 +33,8 @@ const Cards = (props) => {
   const [validateVerse, setValidateVerse] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [isCorrect, setIsCorrect] = useState();
-  const [showHint, setShowHint] = useState(false);
+  // null = hint not requested; otherwise indices of revealed verse words.
+  const [hintRevealed, setHintRevealed] = useState(null);
   const [wordStatuses, setWordStatuses] = useState([]);
   const [liveAccuracy, setLiveAccuracy] = useState(0);
 
@@ -124,6 +127,16 @@ const Cards = (props) => {
     );
   };
 
+  const verseWordCount = tokenize(content).length;
+  const handleHint = () => {
+    const revealed = hintRevealed || [];
+    const hidden = Array.from({ length: verseWordCount }, (_, i) => i).filter((i) => !revealed.includes(i));
+    const step = 1 + Math.floor(Math.random() * hintMaxStep(verseWordCount));
+    // Fisher-Yates-lite: shuffle the hidden indices, take `step` of them.
+    hidden.sort(() => Math.random() - 0.5);
+    setHintRevealed([...revealed, ...hidden.slice(0, step)]);
+  };
+
   const handleClear = () => {
     // Clear title and verse input
     setUserTitle("");
@@ -131,6 +144,7 @@ const Cards = (props) => {
 
     // Reset any warnings and hide correct answer
     setSubmitted(false);
+    setHintRevealed(null);
     setWordStatuses([]);
     setLiveAccuracy(0);
   };
@@ -157,21 +171,20 @@ const Cards = (props) => {
               </p>
             </Form.Group>
 
-            {!quickMode ? (
-              <Form.Check
-                type="checkbox"
-                id="show-hint-checkbox"
-                label="Show Hint"
-                checked={showHint}
-                onChange={() => setShowHint(!showHint)}
-              />
-            ) : (
-              <></>
-            )}
-            {!quickMode && showHint ? (
+            <Button
+              variant="outline-secondary"
+              size="sm"
+              onClick={handleHint}
+              disabled={hintRevealed !== null && hintRevealed.length >= verseWordCount}
+            >
+              Hint
+            </Button>
+            {hintRevealed !== null ? (
               <>
-                <p className="hint-text">Title hint: {buildHint(title)}</p>
-                <p className="hint-text">Verse hint: {buildHint(content)}</p>
+                {!quickMode ? <p className="hint-text">Title hint: {buildHint(title)}</p> : <></>}
+                <p className="hint-text">
+                  Verse hint: {buildHint(content, hintRevealed)}
+                </p>
               </>
             ) : (
               <></>

@@ -115,19 +115,36 @@ test.describe("Test mode verse validation", () => {
     await expect(card.locator(".correction-verse")).toHaveCount(0);
   });
 
-  test("show hint reveals masked first letters for title and verse", async ({ page }) => {
+  test("hint button reveals verse words gradually, up to the full verse", async ({ page }) => {
     const card = getCard(page);
+    const hint = card.getByRole("button", { name: "Hint" });
     await expect(card.locator(".hint-text")).toHaveCount(0);
 
-    await card.getByLabel("Show Hint").check();
-
+    await hint.click();
     await expect(card.locator(".hint-text")).toHaveCount(2);
-    await expect(card.locator(".hint-text").first()).toContainText(
-      "Title hint: a"
-    );
-    await expect(card.locator(".hint-text").last()).toContainText(
-      "Verse hint: a"
-    );
+    await expect(card.locator(".hint-text").first()).toHaveText("Title hint: ___ ___ ___");
+    // 33-word verse: first click reveals 1-4 words (random positions), never the whole verse.
+    const verseHint = (await card.locator(".hint-text").last().innerText()).replace("Verse hint: ", "");
+    const revealedCount = verseHint.split(" ").filter((w) => w !== "___").length;
+    expect(revealedCount).toBeGreaterThanOrEqual(1);
+    expect(revealedCount).toBeLessThanOrEqual(4);
+
+    while (await hint.isEnabled()) await hint.click();
+    await expect(card.locator(".hint-text").last()).not.toContainText("_");
+  });
+
+  test("quick mode hint reveals random full words with blanks, no title hint", async ({ page }) => {
+    const card = getCard(page);
+    await page.getByLabel("Quick Mode").check();
+    const hint = card.getByRole("button", { name: "Hint" });
+
+    await hint.click();
+    await expect(card.locator(".hint-text")).toHaveCount(1);
+    const words = (await card.locator(".hint-text").innerText()).replace("Verse hint: ", "").split(" ");
+    const revealed = words.filter((w) => w !== "___").length;
+    expect(revealed).toBeGreaterThanOrEqual(1);
+    expect(revealed).toBeLessThanOrEqual(4);
+    expect(words.length - revealed).toBeGreaterThan(0);
   });
 
   test("clear resets the inputs and hides feedback", async ({ page }) => {
@@ -136,8 +153,12 @@ test.describe("Test mode verse validation", () => {
     await card.locator("textarea").fill(CORRECT_VERSE);
     await card.getByRole("button", { name: "Check" }).click();
     await expect(card.locator(".feedback")).toBeVisible();
+    await card.getByRole("button", { name: "Hint" }).click();
+    await expect(card.locator(".hint-text")).toHaveCount(2);
 
     await card.getByRole("button", { name: "Clear" }).click();
+
+    await expect(card.locator(".hint-text")).toHaveCount(0);
 
     await expect(card.locator(".feedback")).toHaveCount(0);
     await expect(card.locator('input[type="text"]')).toHaveValue("");
