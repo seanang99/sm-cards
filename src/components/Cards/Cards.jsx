@@ -14,12 +14,10 @@ import "./style.scss";
 
 const LIVE_FEEDBACK_DEBOUNCE_MS = 250;
 
-// Masks a word to its first letter, e.g. "testimony" -> "t________".
-const maskWord = (word) => word[0] + "_".repeat(word.length - 1);
-// Words whose index is in `revealed` shown in full, the rest masked.
-// Quick mode masks with "___" since first letters are what the user types.
-const buildHint = (str, revealed = [], mask = maskWord) =>
-  tokenize(str).map((w, i) => (revealed.includes(i) ? w : mask(w))).join(" ");
+// Words whose index is in `revealed` shown in full, the rest blanked ("___",
+// no first letter, no length).
+const buildHint = (str, revealed = []) =>
+  tokenize(str).map((w, i) => (revealed.includes(i) ? w : "___")).join(" ");
 
 /**
  * Renders card component with the customisable props
@@ -185,7 +183,7 @@ const Cards = (props) => {
               <>
                 {!quickMode ? <p className="hint-text">Title hint: {buildHint(title)}</p> : <></>}
                 <p className="hint-text">
-                  Verse hint: {buildHint(content, hintRevealed, quickMode ? () => "___" : maskWord)}
+                  Verse hint: {buildHint(content, hintRevealed)}
                 </p>
               </>
             ) : (
