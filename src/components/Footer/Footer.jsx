@@ -10,7 +10,7 @@ const Footer = () => {
   return (
     <div className="footer">
       <div>
-        <p className="description">Uni Navigators Computer Training Programme Fall 2022</p>
+        <p className="description">Scripture Memory App</p>
         <a href="https://github.com/seanang99/sm-cards">
           <GithubLogo className="githubLogo" />
         </a>
