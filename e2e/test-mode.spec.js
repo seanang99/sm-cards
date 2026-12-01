@@ -67,6 +67,20 @@ test.describe("Test mode verse validation", () => {
     );
   });
 
+  test("quick mode accepts title initials and rejects a wrong title initial", async ({ page }) => {
+    const card = getCard(page);
+    await page.getByLabel("Quick Mode").check();
+
+    await card.locator("textarea").fill("atittghguelatliihshwhtshlhwdnhtsogdnhl");
+    await card.locator('input[type="text"]').fill("aos");
+    await card.getByRole("button", { name: "Check" }).click();
+    await expect(card.locator(".feedback")).toHaveText("Correct Answer! Well done!");
+
+    await card.locator('input[type="text"]').fill("xos");
+    await card.getByRole("button", { name: "Check" }).click();
+    await expect(card.locator(".feedback")).not.toHaveText("Correct Answer! Well done!");
+  });
+
   test("typing live-marks a typo as a tolerated match and an extra word as wrong", async ({ page }) => {
     const card = getCard(page);
     const textarea = card.locator("textarea");
