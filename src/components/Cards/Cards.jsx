@@ -7,6 +7,7 @@ import {
   wordsMatch,
   findLongestCommonWordSequence,
   verseAccuracy,
+  hintMaxStep,
 } from "../../utils/checkSM";
 
 import "./style.scss";
@@ -15,7 +16,9 @@ const LIVE_FEEDBACK_DEBOUNCE_MS = 250;
 
 // Masks a word to its first letter, e.g. "testimony" -> "t________".
 const maskWord = (word) => word[0] + "_".repeat(word.length - 1);
-const buildHint = (str) => tokenize(str).map(maskWord).join(" ");
+// First `revealed` words shown in full, the rest masked.
+const buildHint = (str, revealed = 0) =>
+  tokenize(str).map((w, i) => (i < revealed ? w : maskWord(w))).join(" ");
 
 /**
  * Renders card component with the customisable props
@@ -31,7 +34,8 @@ const Cards = (props) => {
   const [validateVerse, setValidateVerse] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [isCorrect, setIsCorrect] = useState();
-  const [showHint, setShowHint] = useState(false);
+  // null = hint not requested; otherwise number of verse words revealed.
+  const [hintRevealed, setHintRevealed] = useState(null);
   const [wordStatuses, setWordStatuses] = useState([]);
   const [liveAccuracy, setLiveAccuracy] = useState(0);
 
@@ -124,6 +128,12 @@ const Cards = (props) => {
     );
   };
 
+  const verseWordCount = tokenize(content).length;
+  const handleHint = () => {
+    const step = 1 + Math.floor(Math.random() * hintMaxStep(verseWordCount));
+    setHintRevealed(Math.min(verseWordCount, (hintRevealed || 0) + step));
+  };
+
   const handleClear = () => {
     // Clear title and verse input
     setUserTitle("");
@@ -158,20 +168,21 @@ const Cards = (props) => {
             </Form.Group>
 
             {!quickMode ? (
-              <Form.Check
-                type="checkbox"
-                id="show-hint-checkbox"
-                label="Show Hint"
-                checked={showHint}
-                onChange={() => setShowHint(!showHint)}
-              />
+              <Button
+                variant="outline-secondary"
+                size="sm"
+                onClick={handleHint}
+                disabled={hintRevealed >= verseWordCount}
+              >
+                Hint
+              </Button>
             ) : (
               <></>
             )}
-            {!quickMode && showHint ? (
+            {!quickMode && hintRevealed !== null ? (
               <>
                 <p className="hint-text">Title hint: {buildHint(title)}</p>
-                <p className="hint-text">Verse hint: {buildHint(content)}</p>
+                <p className="hint-text">Verse hint: {buildHint(content, hintRevealed)}</p>
               </>
             ) : (
               <></>

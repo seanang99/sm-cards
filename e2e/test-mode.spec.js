@@ -101,19 +101,20 @@ test.describe("Test mode verse validation", () => {
     await expect(card.locator(".correction-verse")).toHaveCount(0);
   });
 
-  test("show hint reveals masked first letters for title and verse", async ({ page }) => {
+  test("hint button reveals verse words gradually, up to the full verse", async ({ page }) => {
     const card = getCard(page);
+    const hint = card.getByRole("button", { name: "Hint" });
     await expect(card.locator(".hint-text")).toHaveCount(0);
 
-    await card.getByLabel("Show Hint").check();
-
+    await hint.click();
     await expect(card.locator(".hint-text")).toHaveCount(2);
-    await expect(card.locator(".hint-text").first()).toContainText(
-      "Title hint: a"
-    );
-    await expect(card.locator(".hint-text").last()).toContainText(
-      "Verse hint: a"
-    );
+    await expect(card.locator(".hint-text").first()).toContainText("Title hint: a");
+    // 33-word verse: first click reveals 1-4 words, never the whole verse.
+    await expect(card.locator(".hint-text").last()).toContainText(/^Verse hint: and /);
+    await expect(card.locator(".hint-text").last()).toContainText("_");
+
+    while (await hint.isEnabled()) await hint.click();
+    await expect(card.locator(".hint-text").last()).not.toContainText("_");
   });
 
   test("clear resets the inputs and hides feedback", async ({ page }) => {

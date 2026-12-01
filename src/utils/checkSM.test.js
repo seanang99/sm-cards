@@ -1,5 +1,6 @@
 import {
   verseAccuracy,
+  hintMaxStep,
     checkTitleAndVerse,
     checkTitleAndVerseQuick,
     findLCS,
@@ -255,5 +256,11 @@ describe("quick mode initials without spaces", () => {
 
   it("reports the user's reported string (one wrong initial) as near 100%", () => {
     expect(verseAccuracy(verse, "atittghguelatlinhshwhtshlhwdnhtsogdnhl", true)).toBeGreaterThanOrEqual(95);
+  });
+});
+
+describe("hintMaxStep", () => {
+  it("scales ~10% of verse length, clamped to 1..5", () => {
+    expect([1, 3, 10, 11, 21, 33, 41, 200].map(hintMaxStep)).toEqual([1, 1, 1, 2, 3, 4, 5, 5]);
   });
 });
