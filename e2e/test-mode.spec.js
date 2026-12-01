@@ -147,6 +147,20 @@ test.describe("Test mode verse validation", () => {
     expect(words.length - revealed).toBeGreaterThan(0);
   });
 
+  test("test mode shows one card at a time with Previous/Next", async ({ page }) => {
+    await expect(page.locator(".card")).toHaveCount(1);
+    await expect(page.getByText("1 / 5")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Previous" })).toBeDisabled();
+
+    await page.getByRole("button", { name: "Next" }).click();
+    await expect(page.locator(".card")).toHaveCount(1);
+    await expect(page.locator(".card").filter({ hasText: "John 16:24" })).toBeVisible();
+    await expect(page.getByText("2 / 5")).toBeVisible();
+
+    await page.getByRole("button", { name: "Previous" }).click();
+    await expect(getCard(page)).toBeVisible();
+  });
+
   test("clear resets the inputs and hides feedback", async ({ page }) => {
     const card = getCard(page);
     await card.locator('input[type="text"]').fill(CORRECT_TITLE);

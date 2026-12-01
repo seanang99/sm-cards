@@ -1,4 +1,5 @@
 import { React, useState, useEffect } from "react";
+import { Button } from "react-bootstrap";
 import Cards from "../../Cards";
 import NavBar from "../../NavBar";
 import Footer from "../../Footer/Footer";
@@ -15,6 +16,7 @@ const HomePage = () => {
   const [verses, setVerses] = useState([]);
   const [selectedPacks, setSelectedPacks] = useState({});
   const [score, setScore] = useState(0);
+  const [cardIndex, setCardIndex] = useState(0);
 
   // Get Memory Packs and all verses on load
   useEffect(() => {
@@ -52,6 +54,9 @@ const HomePage = () => {
        setVerses(filterMemoryVerses(selectedPacks));
      }, [allVerses, selectedPacks]);
 
+     // Back to the first card whenever the verse list changes.
+     useEffect(() => setCardIndex(0), [verses]);
+
      const handlePacksChange = (newSelection) => {
        setSelectedPacks(newSelection);
      };
@@ -77,7 +82,7 @@ const HomePage = () => {
         {verses.length ? (
           <>
             <>
-              {verses.map((v) => {
+              {(testMode ? [verses[Math.min(cardIndex, verses.length - 1)]] : verses).map((v) => {
                 return (
                   <Cards
                     key={`${v.id} + ${v.memory_pack}`}
@@ -92,6 +97,21 @@ const HomePage = () => {
                   />
                 );
               })}
+              {testMode ? (
+                <div className="card-nav">
+                  <Button variant="outline-secondary" onClick={() => setCardIndex(cardIndex - 1)} disabled={cardIndex <= 0}>
+                    Previous
+                  </Button>
+                  <span className="card-nav__count">
+                    {cardIndex + 1} / {verses.length}
+                  </span>
+                  <Button variant="outline-secondary" onClick={() => setCardIndex(cardIndex + 1)} disabled={cardIndex >= verses.length - 1}>
+                    Next
+                  </Button>
+                </div>
+              ) : (
+                <></>
+              )}
             </>
           </>
         ) : (
