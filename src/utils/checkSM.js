@@ -82,19 +82,22 @@ export function tokenize(str) {
  */
 export function findLongestCommonWordSequence(expectedTokens, userTokens, isEqual) {
     const m = expectedTokens.length, n = userTokens.length;
-    const dp = new Array(m + 1).fill().map(() => new Array(n + 1).fill(0));
+    // A match is worth more than all possible exact-match bonuses together, so
+    // the most matches always wins, then the most exact ones.
+    const matchScore = Math.min(m, n) + 1;
+    const score = new Array(m + 1).fill().map(() => new Array(n + 1).fill(0));
 
     for (let i = 1; i <= m; i++) {
         for (let j = 1; j <= n; j++) {
-            if (isEqual(expectedTokens[i - 1], userTokens[j - 1])) {
-                dp[i][j] = dp[i - 1][j - 1] + 1;
-            } else {
-                dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+            const expected = expectedTokens[i - 1], user = userTokens[j - 1];
+            score[i][j] = Math.max(score[i - 1][j], score[i][j - 1]);
+            if (isEqual(expected, user)) {
+                const bonus = expected === user ? 1 : 0;
+                score[i][j] = Math.max(score[i][j], score[i - 1][j - 1] + matchScore + bonus);
             }
         }
     }
 
-    // Backtrack to tag which userTokens were actually part of the alignment.
     const userTokenStatuses = userTokens.map((word) => ({
         word,
         matched: false,
@@ -102,22 +105,25 @@ export function findLongestCommonWordSequence(expectedTokens, userTokens, isEqua
     }));
     const expectedMatched = new Array(m).fill(false);
 
-    let i = m, j = n;
+    // Backtrack to tag the matched words. Skipping whenever the score allows it
+    // settles ties on the earliest words, which suits a half-finished answer.
+    let i = m, j = n, matchedCount = 0;
     while (i > 0 && j > 0) {
-        if (isEqual(expectedTokens[i - 1], userTokens[j - 1])) {
-            expectedMatched[i - 1] = true;
-            userTokenStatuses[j - 1].matched = true;
-            userTokenStatuses[j - 1].exact = expectedTokens[i - 1] === userTokens[j - 1];
+        if (score[i][j] === score[i - 1][j]) {
             i--;
+        } else if (score[i][j] === score[i][j - 1]) {
             j--;
-        } else if (dp[i - 1][j] >= dp[i][j - 1]) {
-            i--;
         } else {
+            i--;
             j--;
+            matchedCount++;
+            expectedMatched[i] = true;
+            userTokenStatuses[j].matched = true;
+            userTokenStatuses[j].exact = expectedTokens[i] === userTokens[j];
         }
     }
 
-    return { matchedCount: dp[m][n], userTokenStatuses, expectedMatched };
+    return { matchedCount, userTokenStatuses, expectedMatched };
 }
 
 // Quick mode: the user may type words ("And this is") or bare initials with
