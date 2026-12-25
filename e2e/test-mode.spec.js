@@ -7,175 +7,197 @@ const CORRECT_TITLE = "Assurance of Salvation";
 const CORRECT_VERSE =
   "And this is the testimony: God has given us eternal life, and this life is in his Son. He who has the Son has life; he who does not have the Son of God does not have life.";
 
-function getCard(page) {
-  return page.locator(".card").filter({ hasText: REFERENCE });
-}
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const titleField = (page) => page.getByLabel("Title", { exact: true });
+const verseField = (page) => page.getByLabel("Verse", { exact: true });
+const heading = (page) => page.getByRole("heading", { level: 1 });
 
-test.describe("Test mode verse validation", () => {
+const answer = async (page, title, verse) => {
+  await titleField(page).fill(title);
+  await verseField(page).fill(verse);
+  await button(page, "Check").click();
+};
+
+const setOption = async (page, label) => {
+  await button(page, "Test options").click();
+  await page.getByLabel(label).check();
+  await button(page, "Test options").click();
+};
+
+const openTestMode = async (page, packs) => {
+  await page.goto("/");
+  await selectPacks(page, packs);
+  await page.getByLabel("Test Mode").check();
+};
+
+test.describe("Test mode", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/");
-    await selectPacks(page, ["5 Assurances"]);
-    await page.getByLabel("Test Mode").check();
+    await openTestMode(page, ["5 Assurances"]);
+    await expect(heading(page)).toHaveText(REFERENCE);
   });
 
-  test("submitting with blank fields shows validation errors", async ({ page }) => {
-    const card = getCard(page);
-    await card.getByRole("button", { name: "Check" }).click();
-
-    await expect(card.getByText("Title cannot be blank")).toBeVisible();
-    await expect(card.getByText("Verse cannot be blank")).toBeVisible();
+  test("checking blank fields shows validation errors", async ({ page }) => {
+    await button(page, "Check").click();
+    await expect(page.getByText("Title cannot be blank")).toBeVisible();
+    await expect(page.getByText("Verse cannot be blank")).toBeVisible();
   });
 
-  test("correct title and verse shows positive feedback", async ({ page }) => {
-    const card = getCard(page);
-    await card.locator('input[type="text"]').fill(CORRECT_TITLE);
-    await card.locator("textarea").fill(CORRECT_VERSE);
-    await card.getByRole("button", { name: "Check" }).click();
-
-    await expect(card.locator(".feedback")).toHaveText(
-      "Correct Answer! Well done!"
-    );
+  test("correct title and verse are both marked correct", async ({ page }) => {
+    await answer(page, CORRECT_TITLE, CORRECT_VERSE);
+    await expect(page.locator(".feedback")).toHaveText("Correct");
+    await expect(page.getByTestId("result-Title")).toContainText("Title: correct");
+    await expect(page.getByTestId("result-Verse")).toContainText("Verse: correct");
   });
 
-  test("incorrect title and verse shows the correction", async ({ page }) => {
-    const card = getCard(page);
-    await card.locator('input[type="text"]').fill("Wrong Title");
-    await card.locator("textarea").fill("Wrong verse text");
-    await card.getByRole("button", { name: "Check" }).click();
-
-    await expect(card.locator(".feedback")).toHaveText(
-      "Incorrect Title and Verse!"
-    );
-    await expect(card.getByText(CORRECT_TITLE, { exact: true })).toBeVisible();
-    await expect(card.getByText(CORRECT_VERSE, { exact: true })).toBeVisible();
+  test("title and verse are graded separately", async ({ page }) => {
+    await answer(page, "Assurance of Victory", CORRECT_VERSE);
+    await expect(page.locator(".feedback")).toHaveText("Not quite");
+    await expect(page.getByTestId("result-Title")).toContainText("1 word missed, 1 extra or wrong");
+    await expect(page.getByTestId("result-Title").locator("mark")).toHaveText("Salvation");
+    await expect(page.getByTestId("result-Verse")).toContainText("Verse: correct");
   });
 
-  test("quick mode accepts a misspelled verse when first letters match", async ({ page }) => {
-    const card = getCard(page);
-    await page.getByLabel("Quick Mode").check();
-
-    const quickTitle = "Assurance of Salvation"; // left exact; only the verse is garbled below
-    const quickVerse =
-      "Ad tis is t tmny: G hs gvn u etrnl lf, ad tis lf is i hs S. H wh hs t S hs lf; h wh ds nt hv t S o G ds nt hv lf.";
-
-    await card.locator('input[type="text"]').fill(quickTitle);
-    await card.locator("textarea").fill(quickVerse);
-    await card.getByRole("button", { name: "Check" }).click();
-
-    await expect(card.locator(".feedback")).toHaveText(
-      "Correct Answer! Well done!"
-    );
+  test("Edit answer returns to the typed text", async ({ page }) => {
+    await answer(page, "Wrong Title", "Wrong verse text");
+    await button(page, "Edit answer").click();
+    await expect(page.locator(".feedback")).toHaveCount(0);
+    await expect(titleField(page)).toHaveValue("Wrong Title");
+    await expect(verseField(page)).toHaveValue("Wrong verse text");
   });
 
-  test("quick mode accepts title initials and rejects a wrong title initial", async ({ page }) => {
-    const card = getCard(page);
-    await page.getByLabel("Quick Mode").check();
+  test("quick mode grades on first letters", async ({ page }) => {
+    await setOption(page, "Quick Mode");
+    await answer(page, "aos", "atittghguelatliihshwhtshlhwdnhtsogdnhl");
+    await expect(page.locator(".feedback")).toHaveText("Correct");
 
-    await card.locator("textarea").fill("atittghguelatliihshwhtshlhwdnhtsogdnhl");
-    await card.locator('input[type="text"]').fill("aos");
-    await card.getByRole("button", { name: "Check" }).click();
-    await expect(card.locator(".feedback")).toHaveText("Correct Answer! Well done!");
-
-    await card.locator('input[type="text"]').fill("xos");
-    await card.getByRole("button", { name: "Check" }).click();
-    await expect(card.locator(".feedback")).not.toHaveText("Correct Answer! Well done!");
+    await button(page, "Edit answer").click();
+    await answer(page, "xos", "atittghguelatliihshwhtshlhwdnhtsogdnhl");
+    await expect(page.locator(".feedback")).toHaveText("Not quite");
   });
 
-  test("typing live-marks a typo as a tolerated match and an extra word as wrong", async ({ page }) => {
-    const card = getCard(page);
-    const textarea = card.locator("textarea");
+  test("mistakes stay hidden while typing unless turned on", async ({ page }) => {
+    await verseField(page).fill("And this is the testimny extraword");
+    await expect(page.locator(".live-accuracy")).toHaveCount(0);
+    await expect(page.locator(".word")).toHaveCount(0);
 
-    // "testimny" is a one-character deletion from "testimony" - within the
-    // typo tolerance for a word this long, so it should show as a typo, not
-    // as fully wrong.
-    await textarea.fill("And this is the testimny");
-    await expect(card.locator(".word-feedback .word")).toHaveCount(5);
-    await expect(card.locator(".word-feedback .word").nth(4)).toHaveClass(
-      /word__typo/
-    );
-
-    // Appending a word the verse doesn't contain should mark it as extra.
-    await textarea.fill("And this is the testimony extraword");
-    await expect(card.locator(".word-feedback .word")).toHaveCount(6);
-    await expect(card.locator(".word-feedback .word").nth(5)).toHaveClass(
-      /word__extra/
-    );
+    await setOption(page, "Show mistakes as I type");
+    await expect(page.locator(".live-accuracy")).toContainText("% match");
+    await expect(page.locator(".word").nth(4)).toHaveClass(/word__typo/);
+    await expect(page.locator(".word").nth(5)).toHaveClass(/word__extra/);
   });
 
-  test("verse match % updates live while typing", async ({ page }) => {
-    const card = getCard(page);
-    const textarea = card.locator("textarea");
-
-    await textarea.fill("And this is the testimony God has given us eternal life and this life is in his Son He who has the Son has life he who does not have the Son of God does not have life");
-    await expect(card.locator(".live-accuracy")).toHaveText("100% verse match");
-
-    await textarea.fill("And this is the testimony");
-    await expect(card.locator(".live-accuracy")).not.toHaveText("100% verse match");
-    // Correct answer stays hidden until Check is clicked.
-    await expect(card.locator(".correction-verse")).toHaveCount(0);
-  });
-
-  test("hint button reveals verse words gradually, up to the full verse", async ({ page }) => {
-    const card = getCard(page);
-    const hint = card.getByRole("button", { name: "Hint" });
-    await expect(card.locator(".hint-text")).toHaveCount(0);
-
-    await hint.click();
-    await expect(card.locator(".hint-text")).toHaveCount(2);
-    await expect(card.locator(".hint-text").first()).toHaveText("Title hint: ___ ___ ___");
-    // 33-word verse: first click reveals 1-4 words (random positions), never the whole verse.
-    const verseHint = (await card.locator(".hint-text").last().innerText()).replace("Verse hint: ", "");
-    const revealedCount = verseHint.split(" ").filter((w) => w !== "___").length;
-    expect(revealedCount).toBeGreaterThanOrEqual(1);
-    expect(revealedCount).toBeLessThanOrEqual(4);
-
-    while (await hint.isEnabled()) await hint.click();
-    await expect(card.locator(".hint-text").last()).not.toContainText("_");
-  });
-
-  test("quick mode hint reveals random full words with blanks, no title hint", async ({ page }) => {
-    const card = getCard(page);
-    await page.getByLabel("Quick Mode").check();
-    const hint = card.getByRole("button", { name: "Hint" });
-
-    await hint.click();
-    await expect(card.locator(".hint-text")).toHaveCount(1);
-    const words = (await card.locator(".hint-text").innerText()).replace("Verse hint: ", "").split(" ");
+  test("hints reveal words gradually and are counted", async ({ page }) => {
+    await expect(page.locator(".hint-count")).toHaveText("Hints given: 0");
+    await button(page, "Hint").click();
+    await expect(page.locator(".hint-count")).toHaveText("Hints given: 1");
+    // 36-word verse: one hint reveals 1-4 words.
+    const words = (await page.locator(".hint-text").innerText()).trim().split(/\s+/);
     const revealed = words.filter((w) => w !== "___").length;
     expect(revealed).toBeGreaterThanOrEqual(1);
     expect(revealed).toBeLessThanOrEqual(4);
-    expect(words.length - revealed).toBeGreaterThan(0);
+
+    const another = button(page, "Another hint");
+    await another.click();
+    await expect(page.locator(".hint-count")).toHaveText("Hints given: 2");
+    while (await another.isEnabled()) await another.click();
+    await expect(page.locator(".hint-text")).not.toContainText("_");
   });
 
-  test("test mode shows one card at a time with Previous/Next", async ({ page }) => {
-    await expect(page.locator(".card")).toHaveCount(1);
-    await expect(page.getByText("1 / 5")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Previous" })).toBeDisabled();
+  test("clear resets the answer, hints and result", async ({ page }) => {
+    await button(page, "Hint").click();
+    await answer(page, CORRECT_TITLE, CORRECT_VERSE);
+    await button(page, "Clear").click();
 
-    await page.getByRole("button", { name: "Next" }).click();
-    await expect(page.locator(".card")).toHaveCount(1);
-    await expect(page.locator(".card").filter({ hasText: "John 16:24" })).toBeVisible();
+    await expect(page.locator(".feedback")).toHaveCount(0);
+    await expect(page.locator(".hint-text")).toHaveCount(0);
+    await expect(page.locator(".hint-count")).toHaveText("Hints given: 0");
+    await expect(titleField(page)).toHaveValue("");
+    await expect(verseField(page)).toHaveValue("");
+  });
+
+  test("answers, hints and results survive moving between verses", async ({ page }) => {
+    await titleField(page).fill("Draft title");
+    await verseField(page).fill("Draft verse");
+    await button(page, "Hint").click();
+    await expect(button(page, "Previous verse")).toBeDisabled();
+    await button(page, "Next verse").click();
+
+    await expect(heading(page)).toHaveText("John 16:24");
+    await expect(titleField(page)).toHaveValue("");
     await expect(page.getByText("2 / 5")).toBeVisible();
 
-    await page.getByRole("button", { name: "Previous" }).click();
-    await expect(getCard(page)).toBeVisible();
+    await button(page, `${REFERENCE}, draft`).click();
+    await expect(titleField(page)).toHaveValue("Draft title");
+    await expect(verseField(page)).toHaveValue("Draft verse");
+    await expect(page.locator(".hint-count")).toHaveText("Hints given: 1");
+
+    await button(page, "Check").click();
+    await button(page, "Next verse").click();
+    await button(page, `${REFERENCE}, not quite`).click();
+    await expect(page.locator(".feedback")).toHaveText("Not quite");
   });
 
-  test("clear resets the inputs and hides feedback", async ({ page }) => {
-    const card = getCard(page);
-    await card.locator('input[type="text"]').fill(CORRECT_TITLE);
-    await card.locator("textarea").fill(CORRECT_VERSE);
-    await card.getByRole("button", { name: "Check" }).click();
-    await expect(card.locator(".feedback")).toBeVisible();
-    await card.getByRole("button", { name: "Hint" }).click();
-    await expect(card.locator(".hint-text")).toHaveCount(2);
+  test("arrow keys change verse, except while typing", async ({ page }) => {
+    await verseField(page).fill("And this");
+    await verseField(page).press("ArrowRight");
+    await expect(heading(page)).toHaveText(REFERENCE);
 
-    await card.getByRole("button", { name: "Clear" }).click();
-
-    await expect(card.locator(".hint-text")).toHaveCount(0);
-
-    await expect(card.locator(".feedback")).toHaveCount(0);
-    await expect(card.locator('input[type="text"]')).toHaveValue("");
-    await expect(card.locator("textarea")).toHaveValue("");
+    await verseField(page).press("Escape");
+    await page.keyboard.press("ArrowRight");
+    await expect(heading(page)).toHaveText("John 16:24");
+    await page.keyboard.press("ArrowLeft");
+    await expect(heading(page)).toHaveText(REFERENCE);
   });
+
+  test("the card grows with a long verse instead of scrolling inside", async ({ page }) => {
+    const card = page.locator(".test-card");
+    const before = (await card.boundingBox()).height;
+    await verseField(page).fill(`${CORRECT_VERSE} `.repeat(6));
+    expect((await card.boundingBox()).height).toBeGreaterThan(before);
+    expect(await verseField(page).evaluate((el) => el.scrollHeight <= el.clientHeight)).toBe(true);
+    await expect(button(page, "Check")).toBeInViewport();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
+    ).toBe(true);
+  });
+});
+
+test("Clear and Check move above the on-screen keyboard", async ({ page }) => {
+  await openTestMode(page, ["5 Assurances"]);
+  await verseField(page).fill(`${CORRECT_VERSE} `.repeat(6));
+  // Browsers under test have no real keyboard, so report a shorter visual viewport.
+  const visible = await page.evaluate(() => {
+    const height = window.innerHeight - 300;
+    Object.defineProperty(window.visualViewport, "height", { configurable: true, get: () => height });
+    window.visualViewport.dispatchEvent(new Event("resize"));
+    return height;
+  });
+  await page.evaluate(() => window.scrollTo(0, 100));
+  const box = await button(page, "Check").boundingBox();
+  expect(box.y + box.height).toBeLessThanOrEqual(visible);
+
+  await page.evaluate(() => {
+    delete window.visualViewport.height;
+    window.visualViewport.dispatchEvent(new Event("resize"));
+  });
+  const after = await button(page, "Check").boundingBox();
+  expect(after.y + after.height).toBeGreaterThan(visible);
+});
+
+test("the line being typed stays above Clear and Check", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 420 });
+  await openTestMode(page, ["5 Assurances"]);
+  await verseField(page).focus();
+  await page.keyboard.type(`${CORRECT_VERSE} `.repeat(3));
+  const field = await verseField(page).boundingBox();
+  const check = await button(page, "Check").boundingBox();
+  expect(field.y + field.height).toBeLessThanOrEqual(check.y);
+});
+
+test("large packs use a menu to jump between verses", async ({ page }) => {
+  await openTestMode(page, ["Prayer"]);
+  const menu = page.getByLabel("Go to verse");
+  await menu.selectOption({ index: 9 });
+  await expect(page.getByText(/^10 \/ \d+$/)).toBeVisible();
+  await expect(menu.locator("option").nth(9)).toContainText(await heading(page).innerText());
 });

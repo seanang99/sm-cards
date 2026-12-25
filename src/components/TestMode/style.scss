@@ -1,0 +1,444 @@
+$teal: #0d4f4c;
+$ink: #14211f;
+$soft: #52625f;
+$line: #cbd6d3;
+$bad: #b3261e;
+$good: #17693a;
+$typo: #8a5200;
+$serif: Literata, Georgia, serif;
+$phone: 640px;
+
+// Keeps the line being typed clear of the sticky Clear/Check row.
+html:has(.test-mode) {
+  scroll-padding-bottom: 5rem;
+}
+
+.test-mode {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  color: $ink;
+  font-family: Figtree, system-ui, sans-serif;
+  font-weight: 400;
+
+  p {
+    margin: 0;
+  }
+
+  :focus-visible {
+    outline: 3px solid $teal;
+    outline-offset: 2px;
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: $soft;
+  }
+
+  &__options {
+    min-height: 44px;
+    border: 0;
+    background: none;
+    color: $teal;
+    font-weight: 600;
+  }
+
+  &__menu {
+    padding: 1rem;
+    min-width: 18rem;
+
+    .form-check + .form-check {
+      margin-top: 0.75rem;
+    }
+  }
+}
+
+.test-btn {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid $line;
+  border-radius: 10px;
+  background: #fff;
+  color: $ink;
+  font-weight: 600;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) {
+    border-color: $teal;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+  }
+
+  &--primary {
+    padding: 0 1.6rem;
+    border-color: $teal;
+    background: $teal;
+    color: #fff;
+  }
+
+  &--quiet {
+    border-color: transparent;
+    background: none;
+    color: $soft;
+  }
+}
+
+.test-card {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+  // Fills the viewport between the nav bar and the verse navigation, and grows past it.
+  min-height: calc(100vh - 11.5rem);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(11, 47, 45, 0.12);
+
+  &__prompt {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 2rem;
+    border-radius: 18px 0 0 18px;
+    background: $teal;
+    color: #fff;
+
+    h1 {
+      margin: 0;
+      font: 600 clamp(1.75rem, 3.5vw, 2.6rem) / 1.1 $serif;
+    }
+
+    .test-btn {
+      border-color: rgba(255, 255, 255, 0.5);
+      background: none;
+      color: #fff;
+
+      &:hover:not(:disabled) {
+        border-color: #fff;
+      }
+    }
+
+    :focus-visible {
+      outline-color: #fff;
+    }
+  }
+
+  &__hint-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: auto;
+  }
+
+  &__answer {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 2rem 2rem 1rem;
+  }
+
+  // Stays reachable while a long verse scrolls past.
+  &__actions {
+    position: sticky;
+    bottom: var(--keyboard-inset, 0);
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding: 0.75rem 2rem;
+    border-top: 1px solid $line;
+    border-radius: 0 0 18px 0;
+    background: #fff;
+  }
+
+  label {
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  input,
+  textarea {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: 400 1.2rem / 40px $serif;
+
+    &:focus {
+      outline: 0;
+      box-shadow: 0 2px 0 $teal;
+    }
+
+    &[aria-invalid="true"] {
+      box-shadow: 0 2px 0 $bad;
+    }
+  }
+
+  input {
+    border-bottom: 1px solid $line;
+  }
+
+  label[for="test-verse"] {
+    margin-top: 1.25rem;
+  }
+}
+
+// The hidden copy of the text sets the height, so the textarea never scrolls.
+.grow-field {
+  flex: 1;
+  display: grid;
+
+  &::after {
+    content: attr(data-value) " ";
+    visibility: hidden;
+  }
+
+  &::after,
+  textarea {
+    grid-area: 1 / 1;
+    min-width: 0;
+    padding: 0;
+    font: 400 1.2rem / 40px $serif;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  textarea {
+    resize: none;
+    overflow: hidden;
+    background: repeating-linear-gradient(transparent 0 39px, $line 39px 40px);
+  }
+}
+
+.hint-text {
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.12);
+  font: 400 1.05rem / 1.8 $serif;
+}
+
+.field-error {
+  color: $bad;
+  font-size: 0.9rem;
+}
+
+.live-feedback {
+  margin-top: 0.5rem;
+  font: 400 1.05rem / 1.6 $serif;
+}
+
+.live-accuracy {
+  color: $soft;
+  font: 0.9rem Figtree, system-ui, sans-serif;
+}
+
+.word {
+  &__typo {
+    color: $typo;
+    text-decoration: underline dotted;
+  }
+
+  &__extra {
+    color: $bad;
+    text-decoration: line-through;
+  }
+}
+
+.feedback {
+  margin: 0;
+  scroll-margin-top: 5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+
+  &--correct {
+    color: $good;
+  }
+
+  &--wrong {
+    color: $bad;
+  }
+}
+
+.result {
+  margin-top: 1rem;
+
+  &__summary {
+    color: $soft;
+    font-size: 0.95rem;
+  }
+
+  &--correct strong {
+    color: $good;
+  }
+
+  &--wrong strong {
+    color: $bad;
+  }
+
+  &__text {
+    font: 400 1.1rem / 1.7 $serif;
+
+    & + .result__summary {
+      margin-top: 0.75rem;
+    }
+  }
+
+  mark {
+    padding: 0 0.15rem;
+    border-radius: 4px;
+    background: #fce4e1;
+    color: $bad;
+    font-weight: 600;
+  }
+}
+
+.test-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+
+  &__arrow {
+    width: 44px;
+    padding: 0;
+    font-size: 1.2rem;
+  }
+
+  &__dots {
+    display: flex;
+  }
+
+  &__select {
+    min-width: 0;
+    max-width: 17rem;
+    min-height: 44px;
+    padding: 0 0.5rem;
+    border: 1px solid $line;
+    border-radius: 10px;
+    background: #fff;
+    color: $ink;
+  }
+}
+
+.test-dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+
+  &::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border: 2px solid $soft;
+    border-radius: 50%;
+  }
+
+  &--draft::before {
+    background: linear-gradient(90deg, $soft 50%, transparent 50%);
+  }
+
+  &--correct::before {
+    border-color: $good;
+    background: $good;
+  }
+
+  // Square, so it differs from "correct" by shape as well as colour.
+  &--wrong::before {
+    border-color: $bad;
+    border-radius: 2px;
+    background: $bad;
+  }
+
+  &[aria-current]::before {
+    outline: 2px solid $teal;
+    outline-offset: 2px;
+  }
+}
+
+@media screen and (max-width: $phone) {
+  .test-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    min-height: 0;
+
+    &__prompt {
+      gap: 0.4rem;
+      padding: 0.75rem 1rem;
+      border-radius: 18px 18px 0 0;
+      font-size: 0.9rem;
+
+      h1 {
+        font-size: 1.4rem;
+      }
+    }
+
+    &__content {
+      padding: 0.75rem 1rem;
+    }
+
+    &__actions {
+      padding: 0.5rem 1rem;
+      border-radius: 0 0 18px 18px;
+
+      .test-btn--primary {
+        flex: 1;
+      }
+    }
+
+    label[for="test-verse"] {
+      margin-top: 0.75rem;
+    }
+
+    // 16px is the smallest size that does not make iOS zoom in on focus.
+    input,
+    textarea {
+      font-size: 1rem;
+      line-height: 32px;
+    }
+  }
+
+  .grow-field {
+    &::after,
+    textarea {
+      font-size: 1rem;
+      line-height: 32px;
+    }
+
+    textarea {
+      background: repeating-linear-gradient(transparent 0 31px, $line 31px 32px);
+    }
+  }
+
+  .hint-text {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .feedback {
+    font-size: 1.25rem;
+  }
+
+  .result__text {
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+}
