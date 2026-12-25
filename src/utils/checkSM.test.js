@@ -299,4 +299,17 @@ describe("alignText", () => {
     expect(res.expectedMatched).toEqual([true, true, true, false]);
     expect(res.userTokenStatuses.map((s) => s.matched)).toEqual([true, false, true, true]);
   });
+
+  it("prefers an exact word over a similar later one (#29)", () => {
+    const res = alignText("in his Son. He who has the Son", "in his Son", false);
+    expect(res.userTokenStatuses.map((s) => s.exact)).toEqual([true, true, true]);
+    expect(res.expectedMatched).toEqual([true, true, true, false, false, false, false, false]);
+  });
+
+  it("still takes more matches over exact ones", () => {
+    // Matching "has" exactly would leave "son" with nothing to match.
+    const res = alignText("his son has", "has son", false);
+    expect(res.userTokenStatuses.map((s) => s.matched)).toEqual([true, true]);
+    expect(res.userTokenStatuses.map((s) => s.exact)).toEqual([false, true]);
+  });
 });
