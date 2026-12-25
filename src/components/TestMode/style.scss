@@ -1,11 +1,5 @@
-$teal: #0d4f4c;
-$ink: #14211f;
-$soft: #52625f;
-$line: #cbd6d3;
-$bad: #b3261e;
-$good: #17693a;
-$typo: #8a5200;
-$serif: Literata, Georgia, serif;
+@import "../../styles/theme";
+
 $phone: 640px;
 
 // Keeps the line being typed clear of the sticky Clear/Check row.
@@ -21,7 +15,7 @@ html:has(.test-mode) {
   flex-direction: column;
   gap: 0.5rem;
   color: $ink;
-  font-family: Figtree, system-ui, sans-serif;
+  font-family: $sans;
   font-weight: 400;
 
   p {
@@ -243,7 +237,7 @@ html:has(.test-mode) {
 
 .live-accuracy {
   color: $soft;
-  font: 0.9rem Figtree, system-ui, sans-serif;
+  font: 0.9rem $sans;
 }
 
 .word {

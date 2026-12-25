@@ -27,7 +27,7 @@ const setOption = async (page, label) => {
 const openTestMode = async (page, packs) => {
   await page.goto("/");
   await selectPacks(page, packs);
-  await page.getByLabel("Test Mode").check();
+  await button(page, "Test").click();
 };
 
 test.describe("Test mode", () => {

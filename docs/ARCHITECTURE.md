@@ -29,6 +29,7 @@ src/
 ├── resources/
 │   ├── memoryVerses.json         # Verse data
 │   └── packs.json                # Pack names
+├── styles/_theme.scss            # Shared colours and typefaces
 └── utils/
     ├── checkSM.js                # Answer-checking logic
     └── checkSM.test.js
@@ -106,7 +107,7 @@ sequenceDiagram
     PS->>HP: onApply(selectedPacks)
     HP->>HP: filter allVerses by selected verse IDs
     HP->>C: render Cards for each verse
-    U->>NB: toggle Test Mode
+    U->>NB: switch from Study to Test
     HP->>T: render one verse, with the answers kept in HomePage
     U->>T: write title + verse, press Check
     T->>T: alignText() for the title and for the verse

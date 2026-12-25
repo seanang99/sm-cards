@@ -62,7 +62,7 @@ const HomePage = () => {
      };
 
   return (
-    <div className={`page-layout ${testMode ? "page-layout--test" : ""}`}>
+    <div className="page-layout">
       <header>
         <NavBar
           isTestMode={true}
@@ -87,20 +87,22 @@ const HomePage = () => {
               onAnswersChange={setAnswers}
             />
           ) : (
-            verses.map((v) => (
-              <Cards
-                key={v.id}
-                title={v.title}
-                subtitle={v.reference}
-                packDescription={v.pack_description}
-                content={v.verse}
-              />
-            ))
+            <div className="study-grid">
+              {verses.map((v) => (
+                <Cards
+                  key={v.id}
+                  title={v.title}
+                  subtitle={v.reference}
+                  packDescription={v.pack_description}
+                  content={v.verse}
+                />
+              ))}
+            </div>
           )
         ) : (
           <div className="empty-state">
-            <p>Please select memory packs to get started</p>
-            <p className="text-muted">Click "Select Packs" above to choose verses</p>
+            <h1>Please select memory packs to get started</h1>
+            <p>Use "Select Packs" at the top to choose your verses.</p>
           </div>
         )}
       </div>
