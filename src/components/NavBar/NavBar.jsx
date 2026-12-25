@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import Navbar from "react-bootstrap/Navbar";
 import Container from "react-bootstrap/Container";
-import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
 import PackSelector from "./PackSelector/PackSelector";
 
@@ -40,7 +39,7 @@ const NavBar = (props) => {
 	  };
   return (
     <>
-      <Navbar fixed="top" bg="light" expand="lg">
+      <Navbar fixed="top" expand="lg">
         <Container>
           <Navbar.Brand href="/">SM</Navbar.Brand>
 
@@ -48,13 +47,14 @@ const NavBar = (props) => {
             {/* <p className="nav-bar__score">Score: {score}</p> */}
             {isTestMode ? (
               <>
-                <Form.Check
-                  type="switch"
-                  id="test-mode-switch"
-                  label="Test Mode"
-                  checked={testMode}
-                  onChange={() => setTestMode(!testMode)}
-                />
+                <div className="mode-switch" role="group" aria-label="Mode">
+                  <button type="button" aria-pressed={!testMode} onClick={() => setTestMode(false)}>
+                    Study
+                  </button>
+                  <button type="button" aria-pressed={testMode} onClick={() => setTestMode(true)}>
+                    Test
+                  </button>
+                </div>
               </>
             ) : (
               <></>

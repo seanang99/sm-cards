@@ -1,10 +1,34 @@
-body {
+/* "html" outranks Bootstrap's own rules, which load after this file. */
+html body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
+  background: #e9efed;
+  color: #14211f;
+  font-family: Figtree, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+html .btn-primary {
+  --bs-btn-bg: #0d4f4c;
+  --bs-btn-border-color: #0d4f4c;
+  --bs-btn-hover-bg: #0a3f3d;
+  --bs-btn-hover-border-color: #0a3f3d;
+  --bs-btn-active-bg: #0a3f3d;
+  --bs-btn-active-border-color: #0a3f3d;
+}
+
+html .btn-outline-primary {
+  --bs-btn-color: #0d4f4c;
+  --bs-btn-border-color: #0d4f4c;
+  --bs-btn-hover-bg: #0d4f4c;
+  --bs-btn-hover-border-color: #0d4f4c;
+  --bs-btn-active-bg: #0d4f4c;
+  --bs-btn-active-border-color: #0d4f4c;
+}
+
+html .form-check-input:checked {
+  border-color: #0d4f4c;
+  background-color: #0d4f4c;
 }
 
 code {
