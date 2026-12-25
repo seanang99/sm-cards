@@ -16,11 +16,12 @@ Technical documentation for **Review Scripture** — a client-only React SPA for
 src/
 ├── App.js                        # Router root
 ├── components/
-│   ├── Cards/                    # Flashcard (view + test mode)
+│   ├── Cards/                    # Study mode flashcard
 │   ├── Footer/                   # Static footer
 │   ├── Memory/                   # Memory-match game (Card, MemoryGame)
 │   ├── NavBar/                   # Top nav + PackSelector modal
 │   │   └── PackSelector/
+│   ├── TestMode/                 # Test mode: one split-page card, options, verse navigation
 │   └── pages/
 │       ├── Home/HomePage.jsx     # "/" route
 │       └── Memory/Memory.jsx     # "/memory" route
@@ -49,8 +50,10 @@ flowchart TD
     subgraph Home["Route: / (HomePage)"]
         H[HomePage] --> NB1[NavBar]
         NB1 --> PS[PackSelector modal]
-        H --> C1[Cards]
-        C1 --> F1[Footer]
+        H -->|study| C1[Cards]
+        H -->|test| T1[TestMode]
+        T1 --> TC[TestCard]
+        H --> F1[Footer]
     end
 
     subgraph MemoryRoute["Route: /memory (Memory)"]
@@ -94,6 +97,7 @@ sequenceDiagram
     participant PS as PackSelector
     participant HP as HomePage
     participant C as Cards
+    participant T as TestMode
 
     HP->>HP: load packs.json + memoryVerses.json on mount
     U->>NB: click "Select Packs"
@@ -102,24 +106,22 @@ sequenceDiagram
     PS->>HP: onApply(selectedPacks)
     HP->>HP: filter allVerses by selected verse IDs
     HP->>C: render Cards for each verse
-    U->>C: toggle Test Mode, submit title + verse
-    C->>C: checkTitleAndVerse() — normalize & compare
-    C-->>U: show correct/incorrect feedback
+    U->>NB: toggle Test Mode
+    HP->>T: render one verse, with the answers kept in HomePage
+    U->>T: write title + verse, press Check
+    T->>T: alignText() for the title and for the verse
+    T-->>U: show a separate result for each
 ```
 
 ## Answer Checking (`utils/checkSM.js`)
 
-`checkTitleAndVerse` lowercases, strips punctuation, and strips whitespace from both the user's input and the correct title/verse, then does an **exact string comparison** (no partial credit):
+`alignText(expected, typed, quickMode)` grades one piece of text, and is used for both the title and the verse:
 
-```mermaid
-flowchart LR
-    A[userTitle / userVerse] --> N1[normalize:<br/>lowercase, strip punctuation & whitespace]
-    B[correct title / verse] --> N2[normalize]
-    N1 --> CMP{strings equal?}
-    N2 --> CMP
-    CMP -->|yes| Correct
-    CMP -->|no| Incorrect
-```
+1. Tokenize both sides: lowercase, strip punctuation, split into words.
+2. Align the words in order (longest common subsequence). Full mode tolerates small typos (`wordsMatch`); Quick Mode compares first letters only (`firstLetterMatch`).
+3. Return `correct`, `accuracy` (0-100), a status per typed word and a matched flag per expected word.
+
+`checkTitleAndVerse` and `checkTitleAndVerseQuick` wrap it to grade a title and verse together.
 
 > `findLCS` / `findLongestCommonSubsequence` exist in the same file but are dead code (commented out) from an abandoned partial-credit/diff scoring attempt.
 

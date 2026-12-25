@@ -1,4 +1,5 @@
 import {
+    alignText,
   verseAccuracy,
   hintMaxStep,
     checkTitleAndVerse,
@@ -287,5 +288,15 @@ describe("quick mode on very short verses", () => {
     expect(verseAccuracy("Amen", "a", true)).toBe(100);
     expect(verseAccuracy("Amen", "amen", true)).toBe(100);
     expect(verseAccuracy("Amen", "x", true)).toBe(0);
+  });
+});
+
+describe("alignText", () => {
+  it("flags which expected words were missed and which typed words are extra", () => {
+    const res = alignText("God is faithful always", "God really is faithful", false);
+    expect(res.correct).toBe(false);
+    expect(res.accuracy).toBe(75);
+    expect(res.expectedMatched).toEqual([true, true, true, false]);
+    expect(res.userTokenStatuses.map((s) => s.matched)).toEqual([true, false, true, true]);
   });
 });

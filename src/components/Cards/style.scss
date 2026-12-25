@@ -5,10 +5,6 @@
   perspective: 1000px;
   cursor: pointer;
 
-  &__test {
-    width: auto;
-  }
-
   &__body {
     display: flex;
     flex-direction: column;
@@ -43,95 +39,8 @@
   }
 }
 
-.form-control-validator {
-  color: red;
-
-  &__hidden {
-    display: none
-  }
-}
-
-.form-input {
-  min-width: 18rem;
-  margin-bottom: 1rem;
-}
-
-.form-input-invalid.form-control {
-  border: 1px solid red;
-}
-
-.form-button {
-  margin: 0.4rem;
-  max-width: 7rem;
-}
-
-.feedback {
-  font-weight: 600;
-  margin: 0.4rem 0;
-
-  &__correct {
-    color: green;
-  }
-
-  &__wrong {
-    color: red;
-  }
-}
-
-.correction-title {
-  font-weight: 600;
-  color: black;
-}
-
-.correction-verse {
-  margin: 0.4rem, 0
-}
-
-.feedback-accuracy {
-  margin: 0 0 0.4rem;
-  font-size: small;
-  font-weight: 300;
-  color: grey;
-}
-
-.hint-text {
-  margin: 0 0 0.4rem;
-  font-size: small;
-  font-weight: 300;
-  letter-spacing: 0.05rem;
-  color: grey;
-}
-
-.word-feedback {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.3rem;
-  margin: 0.4rem 0;
-}
-
-.word {
-  &__correct {
-    color: green;
-  }
-
-  &__typo {
-    color: darkorange;
-  }
-
-  &__extra {
-    color: red;
-    text-decoration: line-through;
-  }
-}
-
-
 @media screen and (max-width: 420px) {
   .card-body {
     min-width: 309px;
-  }
-
-  .form-input {
-    min-width: 14rem;
-    max-width: 25rem;
   }
 }

@@ -1,6 +1,6 @@
 import { React, useState, useEffect } from "react";
-import { Button } from "react-bootstrap";
 import Cards from "../../Cards";
+import TestMode from "../../TestMode";
 import NavBar from "../../NavBar";
 import Footer from "../../Footer/Footer";
 import ScrollToTop from "../../ScrollToTop";
@@ -10,13 +10,13 @@ import "./style.scss";
 
 const HomePage = () => {
   const [testMode, setTestMode] = useState(false);
-  const [quickMode, setQuickMode] = useState(false);
   const [packs, setPacks] = useState([]);
   const [allVerses, setAllVerses] = useState([]);
   const [verses, setVerses] = useState([]);
   const [selectedPacks, setSelectedPacks] = useState({});
-  const [score, setScore] = useState(0);
   const [cardIndex, setCardIndex] = useState(0);
+  // Test mode answers by verse id, kept here so they survive leaving test mode.
+  const [answers, setAnswers] = useState({});
 
   // Get Memory Packs and all verses on load
   useEffect(() => {
@@ -62,58 +62,41 @@ const HomePage = () => {
      };
 
   return (
-    <div className="page-layout">
+    <div className={`page-layout ${testMode ? "page-layout--test" : ""}`}>
       <header>
         <NavBar
           isTestMode={true}
           testMode={testMode}
           setTestMode={setTestMode}
-          quickMode={quickMode}
-          setQuickMode={setQuickMode}
           selectedPacks={selectedPacks}
           onPacksChange={handlePacksChange}
           packs={packs}
           allVerses={allVerses}
-          score={score}
         />
       </header>
 
       <div className="page-body">
         {verses.length ? (
-          <>
-            <>
-              {(testMode ? [verses[Math.min(cardIndex, verses.length - 1)]] : verses).map((v) => {
-                return (
-                  <Cards
-                    key={`${v.id} + ${v.memory_pack}`}
-                    test={testMode}
-                    quickMode={quickMode}
-                    title={v.title}
-                    subtitle={v.reference}
-                    packDescription={v.pack_description}
-                    content={v.verse}
-                    score={score}
-                    setScore={setScore}
-                  />
-                );
-              })}
-              {testMode ? (
-                <div className="card-nav">
-                  <Button variant="outline-secondary" onClick={() => setCardIndex(cardIndex - 1)} disabled={cardIndex <= 0}>
-                    Previous
-                  </Button>
-                  <span className="card-nav__count">
-                    {cardIndex + 1} / {verses.length}
-                  </span>
-                  <Button variant="outline-secondary" onClick={() => setCardIndex(cardIndex + 1)} disabled={cardIndex >= verses.length - 1}>
-                    Next
-                  </Button>
-                </div>
-              ) : (
-                <></>
-              )}
-            </>
-          </>
+          testMode ? (
+            <TestMode
+              verses={verses}
+              // The reset effect runs after render, so the index can briefly be out of range.
+              index={Math.min(cardIndex, verses.length - 1)}
+              onIndexChange={setCardIndex}
+              answers={answers}
+              onAnswersChange={setAnswers}
+            />
+          ) : (
+            verses.map((v) => (
+              <Cards
+                key={v.id}
+                title={v.title}
+                subtitle={v.reference}
+                packDescription={v.pack_description}
+                content={v.verse}
+              />
+            ))
+          )
         ) : (
           <div className="empty-state">
             <p>Please select memory packs to get started</p>
@@ -121,7 +104,8 @@ const HomePage = () => {
           </div>
         )}
       </div>
-      <ScrollToTop />
+      {/* Would cover the Check button in test mode, where only one card shows. */}
+      {testMode ? <></> : <ScrollToTop />}
       <Footer />
     </div>
   );

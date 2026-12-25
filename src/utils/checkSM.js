@@ -77,7 +77,8 @@ export function tokenize(str) {
  *
  * Returns the LCS length and, for each userTokens entry, whether it was
  * part of the matched alignment (and whether that match was exact or
- * tolerant) — used to drive live per-word feedback.
+ * tolerant), plus a matched flag for each expectedTokens entry — used to
+ * mark typed and missed words.
  */
 export function findLongestCommonWordSequence(expectedTokens, userTokens, isEqual) {
     const m = expectedTokens.length, n = userTokens.length;
@@ -99,10 +100,12 @@ export function findLongestCommonWordSequence(expectedTokens, userTokens, isEqua
         matched: false,
         exact: false,
     }));
+    const expectedMatched = new Array(m).fill(false);
 
     let i = m, j = n;
     while (i > 0 && j > 0) {
         if (isEqual(expectedTokens[i - 1], userTokens[j - 1])) {
+            expectedMatched[i - 1] = true;
             userTokenStatuses[j - 1].matched = true;
             userTokenStatuses[j - 1].exact = expectedTokens[i - 1] === userTokens[j - 1];
             i--;
@@ -114,7 +117,7 @@ export function findLongestCommonWordSequence(expectedTokens, userTokens, isEqua
         }
     }
 
-    return { matchedCount: dp[m][n], userTokenStatuses };
+    return { matchedCount: dp[m][n], userTokenStatuses, expectedMatched };
 }
 
 // Quick mode: the user may type words ("And this is") or bare initials with
@@ -129,45 +132,41 @@ const quickTokenize = (str, expected) => {
 };
 
 /**
- * Live verse accuracy (0-100) for the in-progress input, using the same
- * tokenizing/alignment as the final check.
+ * Aligns typed text against the expected text (a title or a verse) and
+ * grades it. Shared by the live feedback and the final check.
  */
-export function verseAccuracy(verse, userVerse, quickMode) {
-    const expected = tokenize(verse);
-    if (!expected.length) return 100;
-    const user = quickMode ? quickTokenize(userVerse, expected) : tokenize(userVerse);
+export function alignText(expectedText, userText, quickMode) {
+    const expected = tokenize(expectedText);
+    const user = quickMode ? quickTokenize(userText, expected) : tokenize(userText);
     const isEqual = quickMode ? firstLetterMatch : wordsMatch;
-    const { matchedCount } = findLongestCommonWordSequence(expected, user, isEqual);
-    return Math.round((matchedCount / expected.length) * 100);
-}
-
-const alignAndScore = ({ title, verse, userTitle, userVerse }, isEqual, tokenizeUser = (str) => tokenize(str)) => {
-    const cTitleTokens = tokenize(title);
-    const cVerseTokens = tokenize(verse);
-    const uTitleTokens = tokenizeUser(userTitle, cTitleTokens);
-    const uVerseTokens = tokenizeUser(userVerse, cVerseTokens);
-
-    const titleAlignment = findLongestCommonWordSequence(cTitleTokens, uTitleTokens, isEqual);
-    const verseAlignment = findLongestCommonWordSequence(cVerseTokens, uVerseTokens, isEqual);
-
-    const correctTitle = titleAlignment.matchedCount === cTitleTokens.length
-        && titleAlignment.matchedCount === uTitleTokens.length;
-    const correctVerse = verseAlignment.matchedCount === cVerseTokens.length
-        && verseAlignment.matchedCount === uVerseTokens.length;
-
-    const titleAccuracy = cTitleTokens.length
-        ? Math.round((titleAlignment.matchedCount / cTitleTokens.length) * 100)
-        : 100;
-    const verseAccuracy = cVerseTokens.length
-        ? Math.round((verseAlignment.matchedCount / cVerseTokens.length) * 100)
-        : 100;
+    const { matchedCount, userTokenStatuses, expectedMatched } =
+        findLongestCommonWordSequence(expected, user, isEqual);
 
     return {
-        correct: correctTitle && correctVerse,
-        correctTitle,
-        correctVerse,
-        titleAccuracy,
-        verseAccuracy,
+        correct: matchedCount === expected.length && matchedCount === user.length,
+        accuracy: expected.length ? Math.round((matchedCount / expected.length) * 100) : 100,
+        userTokenStatuses,
+        expectedMatched,
+    };
+}
+
+/**
+ * Live verse accuracy (0-100) for the in-progress input.
+ */
+export function verseAccuracy(verse, userVerse, quickMode) {
+    return alignText(verse, userVerse, quickMode).accuracy;
+}
+
+const alignAndScore = ({ title, verse, userTitle, userVerse }, quickMode) => {
+    const titleResult = alignText(title, userTitle, quickMode);
+    const verseResult = alignText(verse, userVerse, quickMode);
+
+    return {
+        correct: titleResult.correct && verseResult.correct,
+        correctTitle: titleResult.correct,
+        correctVerse: verseResult.correct,
+        titleAccuracy: titleResult.accuracy,
+        verseAccuracy: verseResult.accuracy,
     };
 };
 
@@ -183,7 +182,7 @@ export const checkTitleAndVerse = (props) => {
         return;
     }
 
-    return alignAndScore({ title, verse, userTitle, userVerse }, wordsMatch);
+    return alignAndScore({ title, verse, userTitle, userVerse }, false);
 };
 
 /**
@@ -199,7 +198,7 @@ export const checkTitleAndVerseQuick = (props) => {
         return;
     }
 
-    return alignAndScore({ title, verse, userTitle, userVerse }, firstLetterMatch, quickTokenize);
+    return alignAndScore({ title, verse, userTitle, userVerse }, true);
 };
 
 /**

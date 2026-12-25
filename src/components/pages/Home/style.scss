@@ -25,10 +25,10 @@
   }
 }
 
-.card-nav {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  margin: 1rem 0;
+.page-layout--test {
+  background-color: #e9efed;
+
+  .page-body {
+    margin: 4.25rem 1rem 1rem;
+  }
 }
