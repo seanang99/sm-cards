@@ -1,97 +1,211 @@
-.accordion-header {
-  cursor: pointer;
+@import "../../../styles/theme";
 
-  .form-check {
-    cursor: pointer;
+.pack-selector {
+  color: $ink;
 
-    input[type="checkbox"] {
-      cursor: pointer;
-    }
+  .modal-dialog {
+    max-width: 640px;
   }
 
-  .flex-grow-1 {
-    cursor: pointer;
+  .modal-content {
+    height: min(760px, calc(100dvh - 3.5rem));
+    border: 0;
+    border-radius: 18px;
   }
-}
 
-.verse-list {
-   padding-left: 0.5rem;
-
-   .memory-pack-group {
-     .memory-pack-header {
-       display: flex;
-       align-items: center;
-       padding: 0.5rem 0;
-       border-bottom: 1px solid #e9ecef;
-       .badge {
-         font-size: 0.75rem;
-       }
-     }
-   }
-
-   .form-check {
-     margin-bottom: 0.5rem;
-
-     label {
-       cursor: pointer;
-       user-select: none;
-
-       &:hover {
-         color: #0d6efd;
-       }
-     }
-   }
- }
-
-.range-selector {
-  .input-group {
-    .form-control {
-      text-align: center;
-    }
+  .modal-header {
+    flex-wrap: wrap;
+    padding: 1rem 1.25rem 0.75rem;
   }
-}
 
-// Scrollbar styling for verse list
-.verse-list::-webkit-scrollbar {
-  width: 8px;
-}
+  .modal-title {
+    font: 600 1.4rem / 1.2 $serif;
+  }
 
-.verse-list::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-radius: 4px;
-}
+  .btn-close {
+    order: 1;
+    width: 1.75rem;
+    height: 1.75rem;
+  }
 
-.verse-list::-webkit-scrollbar-thumb {
-  background: #888;
-  border-radius: 4px;
-}
+  &__search {
+    order: 2;
+    width: 100%;
+    height: 44px;
+    margin-top: 0.75rem;
+    padding: 0 0.9rem;
+    border: 1px solid $line;
+    border-radius: 10px;
+    background: $page;
+    color: inherit;
+  }
 
-.verse-list::-webkit-scrollbar-thumb:hover {
-  background: #555;
-}
+  .modal-body {
+    padding: 0 1.25rem 1.25rem;
+  }
 
-// Mobile responsive adjustments
-@media screen and (max-width: 576px) {
-  .range-selector {
-    .input-group {
-      flex-wrap: wrap;
+  h3 {
+    margin: 1rem 0 0.25rem;
+    color: $soft;
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
 
-      .form-control,
-      .input-group-text {
-        flex: 0 0 auto;
-      }
+  input[type="checkbox"] {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    accent-color: $teal;
+  }
 
-      .btn {
-        flex: 1 0 100%;
-        margin-top: 0.5rem;
-      }
-    }
+  :focus-visible {
+    outline: 3px solid $teal;
+    outline-offset: 2px;
+  }
+
+  &__empty {
+    margin: 1.25rem 0;
+    color: $soft;
+  }
+
+  &__more {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 0.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: $teal;
+    font-weight: 600;
+    text-align: left;
   }
 
   .modal-footer {
-    .btn {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    padding: 0.6rem 1.25rem;
+  }
+
+  &__clear,
+  &__apply {
+    min-height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: $soft;
+    font-weight: 600;
+
+    &:disabled {
+      opacity: 0.45;
+    }
+  }
+
+  &__apply {
+    padding: 0 1.5rem;
+    background: $teal;
+    color: #fff;
+  }
+}
+
+.set-checkbox,
+.verse-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.set-checkbox {
+  flex: 1;
+  min-height: 52px;
+
+  &__name {
+    font-weight: 600;
+  }
+
+  &__count {
+    margin-left: auto;
+    color: $soft;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+}
+
+.verse-checkbox {
+  padding: 0.25rem 0;
+  color: $soft;
+
+  strong {
+    color: $ink;
+    font-weight: 600;
+  }
+}
+
+.pack-row {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid $line;
+
+  &__toggle {
+    width: 48px;
+    height: 52px;
+    border: 0;
+    background: none;
+
+    &::before {
+      content: "";
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border: solid $soft;
+      border-width: 0 2px 2px 0;
+      transform: translateY(-3px) rotate(45deg);
+    }
+
+    &[aria-expanded="true"]::before {
+      transform: translateY(2px) rotate(-135deg);
+    }
+  }
+
+  &__verses {
+    margin-bottom: 0.5rem;
+    padding: 0.25rem 0.9rem 0.6rem;
+    border-radius: 0 0 12px 12px;
+    background: #e0eeeb;
+
+    .verse-checkbox {
+      padding-left: 1.25rem;
+    }
+  }
+}
+
+// Matches Bootstrap's modal-fullscreen-sm-down.
+@media screen and (max-width: 575.98px) {
+  .pack-selector {
+    // The visible height: excludes browser toolbars and the on-screen keyboard.
+    .modal-dialog,
+    .modal-content {
+      height: calc(100dvh - var(--keyboard-inset, 0px));
+      min-height: 0;
+      border-radius: 0;
+    }
+
+    .modal-header,
+    .modal-body {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+
+    .modal-footer {
+      // Extra room at the bottom for rounded corners and the home bar.
+      padding: 0.6rem 1rem 1rem;
+    }
+
+    &__apply {
       flex: 1;
-      min-width: 100px;
     }
   }
 }

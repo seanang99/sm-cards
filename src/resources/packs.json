@@ -1,42 +1,9 @@
 [
+  { "group": "Start here", "packs": ["5 Assurances", "TMS 60 - A", "TMS 60 - B"] },
+  { "group": "TMS 60", "packs": ["TMS 60 - C", "TMS 60 - D", "TMS 60 - E"] },
+  { "group": "AoS and Quiet Time", "packs": ["AoS", "Quiet Time"] },
   {
-    "id": 0,
-    "packs": "5 Assurances"
-  },
-  {
-    "id": 1,
-    "packs": "TMS 60"
-  },
-  {
-    "id": 2,
-    "packs": "AoS"
-  },
-  {
-    "id": 3,
-    "packs": "Quiet Time"
-  },
-  {
-    "id": 4,
-    "packs": "The Word"
-  },
-  {
-    "id": 5,
-    "packs": "Prayer"
-  },
-  {
-    "id": 6,
-    "packs": "Fellowship"
-  },
-  {
-    "id": 7,
-    "packs": "Witnessing"
-  },
-  {
-    "id": 8,
-    "packs": "Lordship"
-  },
-  {
-    "id": 9,
-    "packs": "World Vision"
+    "group": "DEP 242",
+    "packs": ["The Word", "Prayer", "Fellowship", "Witnessing", "Lordship", "World Vision"]
   }
- ]
+]

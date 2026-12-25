@@ -1,5 +1,4 @@
 import React from "react";
-import { Card } from "react-bootstrap";
 
 import "./style.scss";
 
@@ -9,20 +8,12 @@ import "./style.scss";
  * @returns Card component
  */
 const Cards = ({ title, subtitle, content, packDescription }) => (
-  <Card>
-    <Card.Header>{title}</Card.Header>
-    <Card.Body>
-      <div className="card__body">
-        <div className="card___content">
-          <p className="card__subtitle">{subtitle}</p>
-          <p>{content}</p>
-        </div>
-        <div className="card__footer">
-          <p>{packDescription}</p>
-        </div>
-      </div>
-    </Card.Body>
-  </Card>
+  <article className="study-card">
+    <h2>{subtitle}</h2>
+    <h3>{title}</h3>
+    <p className="study-card__verse">{content}</p>
+    <p className="study-card__pack">{packDescription}</p>
+  </article>
 );
 
 export default Cards;

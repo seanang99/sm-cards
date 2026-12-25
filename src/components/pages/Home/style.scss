@@ -1,34 +1,21 @@
+@import "../../../styles/theme";
+
 .page-layout {
-    display:flex;
-    flex-direction: column;
-    min-height: 100vh;
-    background-color: #C6C6C6;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: $page;
 }
 
 .page-body {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-evenly;
-    flex-wrap: wrap;
-    font-weight: bold;
-    margin: 5rem 2rem 2rem 2rem;
-
-  // Ensure cards don't stretch
-    > * {
-      align-self: flex-start;
-    }
+  // Clears the fixed nav bar.
+  margin: 4.25rem 1rem 1rem;
 }
 
-@media screen and (max-width: 420px) {
-    .page-body {
-        margin: 5rem 1rem 1rem 1rem;
-  }
-}
-
-.page-layout--test {
-  background-color: #e9efed;
-
-  .page-body {
-    margin: 4.25rem 1rem 1rem;
-  }
+.study-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+  max-width: 1120px;
+  margin: 0.75rem auto 1rem;
 }

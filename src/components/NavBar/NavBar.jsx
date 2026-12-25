@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import Navbar from "react-bootstrap/Navbar";
 import Container from "react-bootstrap/Container";
-import Form from "react-bootstrap/Form";
 import Button from "react-bootstrap/Button";
 import PackSelector from "./PackSelector/PackSelector";
 
@@ -9,7 +8,7 @@ import "./style.scss";
 
 /**
  * Renders NavBar component with enhanced pack selection
- * @params {testMode, setTestMode, selectedPacks, onPacksChange, packs, allVerses} props
+ * @params {testMode, setTestMode, selectedIds, onSelectionChange} props
  * @returns NavBar component
  */
 const NavBar = (props) => {
@@ -17,30 +16,17 @@ const NavBar = (props) => {
     isTestMode,
     testMode,
     setTestMode,
-    selectedPacks,
-    onPacksChange,
-    packs,
-    allVerses
+    selectedIds,
+    onSelectionChange,
   } = props;
 
   const [showPackSelector, setShowPackSelector] = useState(false);
 
-	const getSelectionSummary = () => {
-	    if (!selectedPacks || Object.keys(selectedPacks).length === 0) {
-	      return "Select Packs";
-	    }
+  const verseCount = `${selectedIds.length} verse${selectedIds.length === 1 ? "" : "s"}`;
 
-	    const packCount = Object.keys(selectedPacks).length;
-	    const verseCount = Object.values(selectedPacks).reduce(
-	      (sum, pack) => sum + pack.verses.length,
-	      0
-	    );
-
-	    return `${packCount} Pack${packCount !== 1 ? 's' : ''}, ${verseCount} Verse${verseCount !== 1 ? 's' : ''}`;
-	  };
   return (
     <>
-      <Navbar fixed="top" bg="light" expand="lg">
+      <Navbar fixed="top" expand="lg">
         <Container>
           <Navbar.Brand href="/">SM</Navbar.Brand>
 
@@ -48,13 +34,14 @@ const NavBar = (props) => {
             {/* <p className="nav-bar__score">Score: {score}</p> */}
             {isTestMode ? (
               <>
-                <Form.Check
-                  type="switch"
-                  id="test-mode-switch"
-                  label="Test Mode"
-                  checked={testMode}
-                  onChange={() => setTestMode(!testMode)}
-                />
+                <div className="mode-switch" role="group" aria-label="Mode">
+                  <button type="button" aria-pressed={!testMode} onClick={() => setTestMode(false)}>
+                    Study
+                  </button>
+                  <button type="button" aria-pressed={testMode} onClick={() => setTestMode(true)}>
+                    Test
+                  </button>
+                </div>
               </>
             ) : (
               <></>
@@ -63,10 +50,10 @@ const NavBar = (props) => {
               variant="outline-primary"
               size="sm"
               className="pack-selector-btn"
-              aria-label="Select Memory Verse Pack"
+              aria-label={`${verseCount}, change selection`}
               onClick={() => setShowPackSelector(true)}
             >
-              {getSelectionSummary()}
+              {verseCount} &#9662;
             </Button>
           </div>
         </Container>
@@ -75,10 +62,8 @@ const NavBar = (props) => {
       <PackSelector
         show={showPackSelector}
         onHide={() => setShowPackSelector(false)}
-        packs={packs}
-        allVerses={allVerses}
-        currentSelection={selectedPacks}
-        onApply={onPacksChange}
+        selectedIds={selectedIds}
+        onApply={onSelectionChange}
       />
     </>
   );
