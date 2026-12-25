@@ -1,17 +1,24 @@
+const packCheckbox = (page, name) =>
+  page.getByRole("dialog").getByRole("checkbox", { name: new RegExp(`^${name} \\d`) });
+
+const openSelector = async (page) => {
+  await page.locator(".pack-selector-btn").click();
+  const more = page.getByRole("button", { name: /^Show more packs/ });
+  if (await more.isVisible()) await more.click();
+};
+
 /**
- * Opens the pack selector, checks the given pack names, and applies the
- * selection. Assumes the modal is currently closed.
+ * Replaces the current selection with the given packs. Assumes the pack
+ * selector is currently closed.
  */
 async function selectPacks(page, packNames) {
-  await page.locator(".pack-selector-btn").click();
+  await openSelector(page);
+  await page.getByRole("button", { name: "Clear all" }).click();
   for (const name of packNames) {
-    await page
-      .locator(".accordion-header")
-      .filter({ hasText: name })
-      .locator('input[type="checkbox"]')
-      .check();
+    await packCheckbox(page, name).check();
   }
-  await page.getByRole("button", { name: "Apply Selection" }).click();
+  await page.getByRole("button", { name: /^Show \d+ verse/ }).click();
+  await page.getByRole("dialog").waitFor({ state: "detached" });
 }
 
-module.exports = { selectPacks };
+module.exports = { selectPacks, openSelector, packCheckbox };

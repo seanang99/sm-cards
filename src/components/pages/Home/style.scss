@@ -8,9 +8,6 @@
 }
 
 .page-body {
-  // The Memory page's .page-body rules are global, so undo its flex layout.
-  display: block;
-  font-weight: 400;
   // Clears the fixed nav bar.
   margin: 4.25rem 1rem 1rem;
 }
@@ -21,16 +18,4 @@
   gap: 1rem;
   max-width: 1120px;
   margin: 0.75rem auto 1rem;
-}
-
-.empty-state {
-  max-width: 32rem;
-  margin: 20vh auto 0;
-  color: $soft;
-  text-align: center;
-
-  h1 {
-    color: $ink;
-    font: 600 1.75rem / 1.2 $serif;
-  }
 }

@@ -189,9 +189,14 @@ test("the line being typed stays above Clear and Check", async ({ page }) => {
   await openTestMode(page, ["5 Assurances"]);
   await verseField(page).focus();
   await page.keyboard.type(`${CORRECT_VERSE} `.repeat(3));
-  const field = await verseField(page).boundingBox();
-  const check = await button(page, "Check").boundingBox();
-  expect(field.y + field.height).toBeLessThanOrEqual(check.y);
+  // The page scrolls smoothly, so wait for it to settle.
+  await expect
+    .poll(async () => {
+      const field = await verseField(page).boundingBox();
+      const check = await button(page, "Check").boundingBox();
+      return check.y - (field.y + field.height);
+    })
+    .toBeGreaterThanOrEqual(0);
 });
 
 test("large packs use a menu to jump between verses", async ({ page }) => {

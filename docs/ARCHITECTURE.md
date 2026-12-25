@@ -25,6 +25,7 @@ src/
 │   └── pages/
 │       ├── Home/HomePage.jsx     # "/" route
 │       └── Memory/Memory.jsx     # "/memory" route
+├── hooks/                        # useVerseSelection, useKeyboardInset
 ├── mocks/MockVerses.js
 ├── resources/
 │   ├── memoryVerses.json         # Verse data
@@ -67,10 +68,10 @@ flowchart TD
 
 ## Data Model
 
-`resources/packs.json` — list of named packs:
+`resources/packs.json` — how packs are grouped in the pack selector. The first group is always shown; the rest sit behind "Show more packs". Names match `memory_pack` in the verse data:
 
 ```json
-{ "id": 1, "packs": "TMS 60" }
+{ "group": "Start here", "packs": ["5 Assurances", "TMS 60 - A", "TMS 60 - B"] }
 ```
 
 `resources/memoryVerses.json` — one entry per verse:
@@ -87,7 +88,7 @@ flowchart TD
 }
 ```
 
-Both files are imported directly as JS modules (no fetch/API) and held in component state, filtered on the client.
+Both files are imported directly as JS modules (no fetch/API) and filtered on the client.
 
 ## HomePage Data Flow (Flashcards)
 
@@ -100,12 +101,12 @@ sequenceDiagram
     participant C as Cards
     participant T as TestMode
 
-    HP->>HP: load packs.json + memoryVerses.json on mount
-    U->>NB: click "Select Packs"
-    NB->>PS: show modal
-    U->>PS: check packs / verse ranges
-    PS->>HP: onApply(selectedPacks)
-    HP->>HP: filter allVerses by selected verse IDs
+    HP->>HP: useVerseSelection() — last selection from localStorage, or 5 Assurances
+    U->>NB: click the verse count
+    NB->>PS: show dialog
+    U->>PS: tick packs, topics or verses
+    PS->>HP: onApply(verse ids)
+    HP->>HP: useVerseSelection() filters the verses and remembers the ids
     HP->>C: render Cards for each verse
     U->>NB: switch from Study to Test
     HP->>T: render one verse, with the answers kept in HomePage

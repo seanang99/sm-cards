@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Dropdown, Form } from "react-bootstrap";
 import { alignText } from "../../utils/checkSM";
+import useKeyboardInset from "../../hooks/useKeyboardInset";
 import TestCard from "./TestCard";
 
 import "./style.scss";
@@ -38,8 +39,6 @@ const TestMode = ({ verses, index, onIndexChange, answers, onAnswersChange }) =>
   const [quickMode, setQuickMode] = useState(false);
   const [liveFeedback, setLiveFeedback] = useState(false);
 
-  const sectionRef = useRef(null);
-
   const verse = verses[index];
 
   const updateAnswer = (changes) =>
@@ -72,33 +71,12 @@ const TestMode = ({ verses, index, onIndexChange, answers, onAnswersChange }) =>
     return () => document.removeEventListener("keydown", handleKeyDown);
   });
 
-  // On-screen keyboards cover the page without resizing it, so measure the hidden
-  // height and let the Clear/Check row sit above it (see style.scss).
-  useEffect(() => {
-    const viewport = window.visualViewport;
-    if (!viewport) {
-      return;
-    }
-    const update = () => {
-      const hidden =
-        document.documentElement.clientHeight - viewport.height - viewport.offsetTop;
-      // Pinch-zoom also shrinks the visual viewport; that is not a keyboard.
-      const inset = viewport.scale > 1.01 ? 0 : Math.max(0, hidden);
-      sectionRef.current.style.setProperty("--keyboard-inset", `${inset}px`);
-    };
-    update();
-    viewport.addEventListener("resize", update);
-    viewport.addEventListener("scroll", update);
-    return () => {
-      viewport.removeEventListener("resize", update);
-      viewport.removeEventListener("scroll", update);
-    };
-  }, []);
+  useKeyboardInset();
 
   const statusOf = (v) => getStatus(v, answers[v.id], quickMode);
 
   return (
-    <section ref={sectionRef} className="test-mode" aria-label="Test mode">
+    <section className="test-mode" aria-label="Test mode">
       <div className="test-mode__meta">
         <span>
           {index + 1} / {verses.length}

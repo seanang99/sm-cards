@@ -5,11 +5,18 @@
   
   .game-grid {
     display: grid;
-    grid-template-columns: repeat(4, 200px);
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, calc(50% - 5px)), 1fr));
+    max-width: 830px;
+    margin: 0 auto;
     grid-gap: 10px;
     justify-content: center;
   }
   
+  // The card faces are absolutely positioned, so the card needs its own height.
+  .game-grid .card {
+    height: 8rem;
+  }
+
   .card-inner {
     position: relative;
     width: 100%;
