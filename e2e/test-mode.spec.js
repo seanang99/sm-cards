@@ -162,6 +162,38 @@ test.describe("Test mode", () => {
   });
 });
 
+test("Clear and Check move above the on-screen keyboard", async ({ page }) => {
+  await openTestMode(page, ["5 Assurances"]);
+  await verseField(page).fill(`${CORRECT_VERSE} `.repeat(6));
+  // Browsers under test have no real keyboard, so report a shorter visual viewport.
+  const visible = await page.evaluate(() => {
+    const height = window.innerHeight - 300;
+    Object.defineProperty(window.visualViewport, "height", { configurable: true, get: () => height });
+    window.visualViewport.dispatchEvent(new Event("resize"));
+    return height;
+  });
+  await page.evaluate(() => window.scrollTo(0, 100));
+  const box = await button(page, "Check").boundingBox();
+  expect(box.y + box.height).toBeLessThanOrEqual(visible);
+
+  await page.evaluate(() => {
+    delete window.visualViewport.height;
+    window.visualViewport.dispatchEvent(new Event("resize"));
+  });
+  const after = await button(page, "Check").boundingBox();
+  expect(after.y + after.height).toBeGreaterThan(visible);
+});
+
+test("the line being typed stays above Clear and Check", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 420 });
+  await openTestMode(page, ["5 Assurances"]);
+  await verseField(page).focus();
+  await page.keyboard.type(`${CORRECT_VERSE} `.repeat(3));
+  const field = await verseField(page).boundingBox();
+  const check = await button(page, "Check").boundingBox();
+  expect(field.y + field.height).toBeLessThanOrEqual(check.y);
+});
+
 test("large packs use a menu to jump between verses", async ({ page }) => {
   await openTestMode(page, ["Prayer"]);
   const menu = page.getByLabel("Go to verse");

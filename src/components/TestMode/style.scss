@@ -8,6 +8,11 @@ $typo: #8a5200;
 $serif: Literata, Georgia, serif;
 $phone: 640px;
 
+// Keeps the line being typed clear of the sticky Clear/Check row.
+html:has(.test-mode) {
+  scroll-padding-bottom: 5rem;
+}
+
 .test-mode {
   width: 100%;
   max-width: 1120px;
@@ -147,7 +152,7 @@ $phone: 640px;
   // Stays reachable while a long verse scrolls past.
   &__actions {
     position: sticky;
-    bottom: 0;
+    bottom: var(--keyboard-inset, 0);
     display: flex;
     justify-content: space-between;
     gap: 0.6rem;
