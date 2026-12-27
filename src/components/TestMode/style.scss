@@ -92,6 +92,21 @@ html:has(.test-mode) {
   border-radius: 18px;
   background: #fff;
   box-shadow: 0 10px 30px rgba(11, 47, 45, 0.12);
+  position: relative;
+
+  .version-tag {
+    position: absolute;
+    top: 2rem;
+    right: 2rem;
+    color: $teal;
+
+    // On phones the top of the card is the dark reference panel.
+    @media (max-width: $phone) {
+      top: 1rem;
+      right: 1rem;
+      color: #fff;
+    }
+  }
 
   &__prompt {
     display: flex;

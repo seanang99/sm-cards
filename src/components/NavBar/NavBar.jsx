@@ -8,7 +8,7 @@ import "./style.scss";
 
 /**
  * Renders NavBar component with enhanced pack selection
- * @params {testMode, setTestMode, selectedIds, onSelectionChange} props
+ * @params {testMode, setTestMode, selectedIds, onSelectionChange, versions, versionId, onVersionChange} props
  * @returns NavBar component
  */
 const NavBar = (props) => {
@@ -18,6 +18,9 @@ const NavBar = (props) => {
     setTestMode,
     selectedIds,
     onSelectionChange,
+    versions = [],
+    versionId,
+    onVersionChange,
   } = props;
 
   const [showPackSelector, setShowPackSelector] = useState(false);
@@ -46,6 +49,20 @@ const NavBar = (props) => {
             ) : (
               <></>
             )}
+            {versions.length > 1 ? (
+              <select
+                className="version-select"
+                aria-label="Bible version"
+                value={versionId}
+                onChange={(e) => onVersionChange(e.target.value)}
+              >
+                {versions.map((v) => (
+                  <option key={v.id} value={v.id} title={v.name}>
+                    {v.id}
+                  </option>
+                ))}
+              </select>
+            ) : null}
             <Button
               variant="outline-primary"
               size="sm"

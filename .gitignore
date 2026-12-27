@@ -117,8 +117,12 @@ package-lock.json
 # production
 /build
 
+# licensed Bible text, made by scripts/fetchVerses.js
+/public/verses
+
 # misc
 .DS_Store
+.env
 .env.local
 .env.development.local
 .env.test.local

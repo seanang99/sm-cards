@@ -33,7 +33,7 @@ const openTestMode = async (page, packs) => {
 test.describe("Test mode", () => {
   test.beforeEach(async ({ page }) => {
     await openTestMode(page, ["5 Assurances"]);
-    await expect(heading(page)).toHaveText(REFERENCE);
+    await expect(heading(page)).toHaveText(`${REFERENCE} NIV84`);
   });
 
   test("checking blank fields shows validation errors", async ({ page }) => {
@@ -122,7 +122,7 @@ test.describe("Test mode", () => {
     await expect(button(page, "Previous verse")).toBeDisabled();
     await button(page, "Next verse").click();
 
-    await expect(heading(page)).toHaveText("John 16:24");
+    await expect(heading(page)).toHaveText("John 16:24 NIV84");
     await expect(titleField(page)).toHaveValue("");
     await expect(page.getByText("2 / 5")).toBeVisible();
 
@@ -140,13 +140,13 @@ test.describe("Test mode", () => {
   test("arrow keys change verse, except while typing", async ({ page }) => {
     await verseField(page).fill("And this");
     await verseField(page).press("ArrowRight");
-    await expect(heading(page)).toHaveText(REFERENCE);
+    await expect(heading(page)).toHaveText(`${REFERENCE} NIV84`);
 
     await verseField(page).press("Escape");
     await page.keyboard.press("ArrowRight");
-    await expect(heading(page)).toHaveText("John 16:24");
+    await expect(heading(page)).toHaveText("John 16:24 NIV84");
     await page.keyboard.press("ArrowLeft");
-    await expect(heading(page)).toHaveText(REFERENCE);
+    await expect(heading(page)).toHaveText(`${REFERENCE} NIV84`);
   });
 
   test("the card grows with a long verse instead of scrolling inside", async ({ page }) => {
@@ -204,5 +204,7 @@ test("large packs use a menu to jump between verses", async ({ page }) => {
   const menu = page.getByLabel("Go to verse");
   await menu.selectOption({ index: 9 });
   await expect(page.getByText(/^10 \/ \d+$/)).toBeVisible();
-  await expect(menu.locator("option").nth(9)).toContainText(await heading(page).innerText());
+  await expect(menu.locator("option").nth(9)).toContainText(
+    (await heading(page).innerText()).replace(/\s*NIV84$/, "")
+  );
 });

@@ -19,3 +19,15 @@
   max-width: 1120px;
   margin: 0.75rem auto 1rem;
 }
+
+// In the top right corner of study and test cards.
+.version-tag {
+  font: 600 0.875rem $sans;
+  white-space: nowrap;
+}
+
+.version-message {
+  max-width: 1120px;
+  margin: 0.75rem auto;
+  color: $soft;
+}

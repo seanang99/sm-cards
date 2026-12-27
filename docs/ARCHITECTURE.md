@@ -8,7 +8,7 @@ Technical documentation for **Review Scripture** — a client-only React SPA for
 - **react-router-dom v6** — client-side routing, lazy-loaded routes
 - **react-bootstrap** / Bootstrap 5 — UI components (Navbar, Modal, Form, Card)
 - **Sass** — component-scoped `style.scss` files
-- No backend: all verse/pack data ships as static JSON in the bundle; all state is local React state (no Redux/Context/API calls)
+- No backend: NIV 1984 and pack data ship as static JSON in the bundle, and other Bible versions are static files made at build time (see below). All state is local React state (no Redux/Context)
 
 ## Project Structure
 
@@ -25,7 +25,7 @@ src/
 │   └── pages/
 │       ├── Home/HomePage.jsx     # "/" route
 │       └── Memory/Memory.jsx     # "/memory" route
-├── hooks/                        # useVerseSelection, useKeyboardInset
+├── hooks/                        # useVerseSelection, useBibleVersion, useKeyboardInset
 ├── mocks/MockVerses.js
 ├── resources/
 │   ├── memoryVerses.json         # Verse data
@@ -65,6 +65,22 @@ flowchart TD
         M --> F2[Footer]
     end
 ```
+
+## Bible versions
+
+NIV 1984 is in `resources/memoryVerses.json`. NIV 2011 and NLT are licensed text from API.Bible, so they are **never committed**:
+
+1. `scripts/fetchVerses.js` runs before `npm run build` and writes `public/verses/index.json` and one file per version (git-ignored). Without `API_BIBLE_KEY` it does nothing, and the app offers NIV 1984 only.
+2. It reuses the copy on the live site (or the pull request's earlier preview) and calls the API only for new verses, or for everything once the copy is over 25 days old.
+3. `netlify/functions/refresh-verses.mjs` checks daily and rebuilds the site once the copy is over 26 days old. API.Bible requires a refresh at least every 30 days; the app stops offering older text.
+4. `hooks/useBibleVersion.js` loads the chosen version and falls back to NIV 1984 if it cannot.
+5. `utils/trackViews.js` reports shown verses to API.Bible (FUMS), which its licence requires. It is not loaded for NIV 1984.
+
+Netlify environment variables: `API_BIBLE_KEY`, and `BUILD_HOOK_URL` (a Netlify build hook for `main`).
+
+An entry in `memoryVerses.json` with a `version` (two are KJV) shows that label instead of NIV84.
+
+API.Bible text may not be cut, so half verses such as `2 Chronicles 16:9a` show the whole verse in these versions.
 
 ## Data Model
 

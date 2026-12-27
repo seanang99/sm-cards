@@ -238,7 +238,7 @@
     "pack": "TMS 60",
     "memory_pack": "TMS 60 - B",
     "pack_description": "Proclaim Christ",
-    "reference": "Revelations 3:20",
+    "reference": "Revelation 3:20",
     "verse": "Here I am! I stand at the door and knock. If anyone hears My voice and opens the door, I will come in and eat with him, and he with Me.",
     "title": "Must Receive Christ"
   },
@@ -779,7 +779,8 @@
     "memory_pack": "Quiet Time",
     "pack_description": "Why do we have Quiet Time?",
     "reference": "Psalm 27:8",
-    "verse": "When thou saidst Seek ye my face; my heart said unto thee, Thy face, Lord, will I seek.",
+    "version": "KJV",
+    "verse": "When thou saidst, Seek ye my face; my heart said unto thee, Thy face, Lord, will I seek.",
     "title": "God's command"
   },
   {
@@ -823,7 +824,7 @@
     "pack": "Quiet Time",
     "memory_pack": "Quiet Time",
     "pack_description": "What is Quiet Time?",
-    "reference": "Hebrew 12:2",
+    "reference": "Hebrews 12:2",
     "verse": "Let us fix our eyes on Jesus, the author and perfecter of our faith, who for the joy set before him endured the cross, scorning its shame, and sat down at the right hand of the throne of God.",
     "title": "Looking on the Lord"
   },
@@ -922,7 +923,7 @@
     "pack": "Quiet Time",
     "memory_pack": "Quiet Time",
     "pack_description": "What is Quiet Time?",
-    "reference": "Hebrew 13:15",
+    "reference": "Hebrews 13:15",
     "verse": "Through Jesus, therefore, let us continually offer to God a sacrifice of praise - the fruit of lips that confess his name.",
     "title": "Worshipping the Lord"
   },
@@ -1357,6 +1358,7 @@
     "memory_pack": "Prayer",
     "pack_description": "Command of prayer",
     "reference": "1 Thessalonians 5:17",
+    "version": "KJV",
     "verse": "Pray without ceasing.",
     "title": "Cease not to pray"
   },

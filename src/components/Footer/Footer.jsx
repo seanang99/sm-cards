@@ -4,9 +4,10 @@ import "./style.scss";
 
 /** 
  * Renders Footer component by default
+ * @params {copyright} props - notice of the Bible version in use, if it needs one
  * @returns Footer component
  */
-const Footer = () => {
+const Footer = ({ copyright }) => {
   return (
     <div className="footer">
       <div>
@@ -15,6 +16,12 @@ const Footer = () => {
           <GithubLogo className="githubLogo" />
         </a>
       </div>
+      {copyright ? (
+        <p className="footer__copyright">
+          {copyright} Text from <a href="https://api.bible">API.Bible</a>, which counts verse views
+          anonymously.
+        </p>
+      ) : null}
     </div>
   );
 };
