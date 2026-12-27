@@ -14,7 +14,13 @@ const MAX_AGE = 30 * DAY;
 const PARALLEL_CALLS = 5;
 
 const VERSIONS = [
-  { id: "NIV11", abbreviation: "NIV", name: "New International Version (2011)" },
+  // API.Bible documents this id for the NIV; its abbreviation there may differ.
+  {
+    id: "NIV11",
+    abbreviation: "NIV",
+    bibleId: "78a9f6124f344018-01",
+    name: "New International Version (2011)",
+  },
   { id: "NLT", abbreviation: "NLT", name: "New Living Translation" },
 ];
 
@@ -113,7 +119,9 @@ const buildVersion = async (version, references, { siteUrls, key, getBibles, now
     const verses = Object.fromEntries(references.filter((r) => kept[r]).map((r) => [r, kept[r]]));
     let copyright = stored?.info.copyright;
     if (wanted.length) {
-      const bible = (await getBibles()).find((b) => b.abbreviation === version.abbreviation);
+      const bible = (await getBibles()).find(
+        (b) => b.id === version.bibleId || b.abbreviation === version.abbreviation
+      );
       if (!bible) {
         throw new Error("not available on this API.Bible account");
       }

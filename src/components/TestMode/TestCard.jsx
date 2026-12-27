@@ -78,7 +78,7 @@ const TestCard = ({ verse, answer, onChange, onClear, quickMode, liveFeedback })
   const [showBlankErrors, setShowBlankErrors] = useState(false);
   const headingRef = useRef(null);
 
-  const { title, verse: content, reference, memory_pack: pack } = verse;
+  const { title, verse: content, reference, version, memory_pack: pack } = verse;
   const { hints, hintCount, checked } = answer;
   const wordCount = tokenize(content).length;
   const titleError = showBlankErrors && !answer.title.trim();
@@ -120,7 +120,9 @@ const TestCard = ({ verse, answer, onChange, onClear, quickMode, liveFeedback })
     <article className="test-card">
       <div className="test-card__prompt">
         <p>{pack}</p>
-        <h1>{reference}</h1>
+        <h1>
+          {reference} <span className="version-tag">{version}</span>
+        </h1>
         {hints.length && !checked ? (
           <p className="hint-text">
             {mapWords(content, (word, i) => (hints.includes(i) ? word : "___"))}

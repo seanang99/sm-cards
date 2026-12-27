@@ -74,6 +74,7 @@ const HomePage = () => {
                 key={v.id}
                 title={v.title}
                 subtitle={v.reference}
+                version={v.version}
                 packDescription={v.pack_description}
                 content={v.verse}
               />

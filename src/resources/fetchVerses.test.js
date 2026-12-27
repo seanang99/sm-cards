@@ -84,6 +84,17 @@ test("if the API fails, keeps the stored copy for up to 30 days", async () => {
   expect(await build()).toEqual([]);
 });
 
+test("finds the NIV by its id when its abbreviation differs", async () => {
+  mockFetch({ abbreviations: ["NLT"] });
+  const answer = global.fetch;
+  global.fetch = jest.fn(async (url) =>
+    url.includes("bibles?")
+      ? reply({ data: [{ id: "78a9f6124f344018-01", abbreviation: "NIV-X" }] })
+      : answer(url)
+  );
+  expect((await build()).map((b) => b.info.id)).toEqual(["NIV11"]);
+});
+
 test("leaves out a version the account does not have", async () => {
   mockFetch({ abbreviations: ["NLT"] });
   expect((await build()).map((b) => b.info.id)).toEqual(["NLT"]);

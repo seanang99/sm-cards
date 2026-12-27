@@ -33,10 +33,12 @@ test("switching version changes the text, shows its copyright and is remembered"
   await page.goto("/");
   await expect(firstCard(page)).toContainText(NIV84_START);
   await expect(versionSelect(page)).toHaveValue("NIV84");
+  await expect(firstCard(page).getByRole("heading", { name: "1 John 5:11-12 NIV84" })).toBeVisible();
   expect(trackerLoads).toHaveLength(0);
 
   await versionSelect(page).selectOption("NLT");
   await expect(firstCard(page)).toContainText("NLT placeholder text");
+  await expect(firstCard(page).getByRole("heading", { name: "1 John 5:11-12 NLT" })).toBeVisible();
   await expect(page.getByText("© NLT owner.")).toBeVisible();
   await expect(page.getByRole("link", { name: "API.Bible" })).toBeVisible();
   await expect.poll(() => trackerLoads.length).toBe(1);
@@ -55,6 +57,7 @@ test("answers are checked against the chosen version and kept apart", async ({ p
   await page.goto("/");
   await versionSelect(page).selectOption("NIV11");
   await page.getByRole("button", { name: "Test", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "1 John 5:11-12 NIV11" })).toBeVisible();
   await page.getByLabel("Title", { exact: true }).fill("Assurance of Salvation");
   await page.getByLabel("Verse", { exact: true }).fill("NIV11 placeholder text");
   await page.getByRole("button", { name: "Check" }).click();

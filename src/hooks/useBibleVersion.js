@@ -61,12 +61,13 @@ const useBibleVersion = () => {
       text
         ? {
             ...verse,
+            version: chosenId,
             reference: verse.reference.replace(/(\d)[ab]\b/g, "$1"),
             verse: text[verse.reference].text,
             fumsTokens: text[verse.reference].fumsTokens,
           }
-        : verse,
-    [text]
+        : { ...verse, version: NIV84.id },
+    [text, chosenId]
   );
 
   return {
