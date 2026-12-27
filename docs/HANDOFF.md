@@ -63,9 +63,9 @@ Details are in the issues.
 4. **Review reminder**, then **"Which reference is this?"** (#11, parts 3 and 4). The second replaces the memory game at `/memory`, which cannot be won and is not linked from the app.
 
 Also open:
-- **#5 UI rework**: test mode, study mode and the selector are done. The owner is checking whether it can be closed.
 - **#4 Documentation** (`ready-for-agent`): the full verse data model and an optional `GLOSSARY.md` remain.
-- **#6 UI bugs** (`needs-info`): undecided whether to colour words inside the verse box instead of below it.
 - **#12 More games** (`needs-triage`): later.
+
+Idea, undecided and without an issue: colour words inside the verse box instead of below it (from #6, now closed).
 
 Workflow (CLAUDE.md): never push to `main`; every change goes through a PR.
