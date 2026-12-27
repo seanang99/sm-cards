@@ -8,8 +8,8 @@ const fs = require("fs");
 const path = require("path");
 
 const DAY = 24 * 60 * 60 * 1000;
-// The scheduled rebuilds are at least 14 days apart, so each one refreshes.
-const REFRESH_AFTER = 13 * DAY;
+// Just under the 26 days at which netlify/functions/refresh-verses.mjs rebuilds.
+const REFRESH_AFTER = 25 * DAY;
 const MAX_AGE = 30 * DAY;
 const PARALLEL_CALLS = 5;
 

@@ -55,10 +55,10 @@ test("fetches everything when nothing is stored", async () => {
 });
 
 test("reuses a recent copy without calling the API", async () => {
-  mockFetch({ stored: { fetchedAt: daysAgo(12), references } });
+  mockFetch({ stored: { fetchedAt: daysAgo(24), references } });
   const built = await build();
   expect(global.fetch.mock.calls.every(([url]) => url.startsWith(SITE))).toBe(true);
-  expect(built.map((b) => b.info.fetchedAt)).toEqual([daysAgo(12), daysAgo(12)]);
+  expect(built.map((b) => b.info.fetchedAt)).toEqual([daysAgo(24), daysAgo(24)]);
 });
 
 test("fetches only new verses, and keeps the older date", async () => {
@@ -70,15 +70,15 @@ test("fetches only new verses, and keeps the older date", async () => {
   expect(niv.info.fetchedAt).toBe(daysAgo(5));
 });
 
-test("refreshes a copy that is 14 days old", async () => {
-  mockFetch({ stored: { fetchedAt: daysAgo(14), references } });
+test("refreshes a copy that is 26 days old", async () => {
+  mockFetch({ stored: { fetchedAt: daysAgo(26), references } });
   const [niv] = await build();
   expect(niv.verses["John 1:1"].text).toBe("new text");
   expect(niv.info.fetchedAt).toBe(daysAgo(0));
 });
 
 test("if the API fails, keeps the stored copy for up to 30 days", async () => {
-  mockFetch({ stored: { fetchedAt: daysAgo(20), references }, apiStatus: 403 });
+  mockFetch({ stored: { fetchedAt: daysAgo(28), references }, apiStatus: 403 });
   expect((await build()).map((b) => b.info.id)).toEqual(["NIV11", "NLT"]);
   mockFetch({ stored: { fetchedAt: daysAgo(31), references }, apiStatus: 403 });
   expect(await build()).toEqual([]);

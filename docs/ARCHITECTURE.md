@@ -71,8 +71,8 @@ flowchart TD
 NIV 1984 is in `resources/memoryVerses.json`. NIV 2011 and NLT are licensed text from API.Bible, so they are **never committed**:
 
 1. `scripts/fetchVerses.js` runs before `npm run build` and writes `public/verses/index.json` and one file per version (git-ignored). Without `API_BIBLE_KEY` it does nothing, and the app offers NIV 1984 only.
-2. It reuses the copy on the live site (or the pull request's earlier preview) and calls the API only for new verses, or for everything once the copy is over 13 days old.
-3. `netlify/functions/refresh-verses.mjs` rebuilds the site on the 1st and 15th. API.Bible requires a refresh at least every 30 days; the app stops offering older text.
+2. It reuses the copy on the live site (or the pull request's earlier preview) and calls the API only for new verses, or for everything once the copy is over 25 days old.
+3. `netlify/functions/refresh-verses.mjs` checks daily and rebuilds the site once the copy is over 26 days old. API.Bible requires a refresh at least every 30 days; the app stops offering older text.
 4. `hooks/useBibleVersion.js` loads the chosen version and falls back to NIV 1984 if it cannot.
 5. `utils/trackViews.js` reports shown verses to API.Bible (FUMS), which its licence requires. It is not loaded for NIV 1984.
 
