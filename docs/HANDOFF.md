@@ -1,6 +1,6 @@
 # Handoff: sm-cards
 
-Last updated: 2026-12-27. State: NIV 2011 and NLT (#10) are built on `feat/10-bible-versions` and need the owner's API.Bible key before they show. Sections 1 and 2 describe 2026-12-25.
+Last updated: 2026-12-27. State: NIV 2011 and NLT (#10) are built in PR #36, with the real text on its preview. Node.js 26 is a separate PR. Sections 1 and 2 describe 2026-12-25.
 
 ## 1. Done on 2026-12-25
 - **#28 Test mode** (PR #30): split page with the reference and hints beside the answer. Title and verse graded separately. Mistakes hidden until Check, unless "Show mistakes as I type" is on. Hint counter. `<` / `>` and arrow-key navigation. Answers kept when moving between verses. Clear/Check stay above the phone keyboard.
@@ -47,7 +47,9 @@ Last updated: 2026-12-27. State: NIV 2011 and NLT (#10) are built on `feat/10-bi
 Details are in the issues.
 1. **Randomise** (#11, part 1): a "Shuffle verses" switch in Test options. Ready to build. Answers are already stored by verse id, so they follow the verse when the order changes.
 2. **Missing words** (#11, part 2): agree a mock-up with the owner first, as was done for test mode and the pack selector.
-3. **Bible versions** (#10): NIV 2011 and NLT are built, but only tested with placeholder text. Once the key is in Netlify, check the build log and the real text.
+3. **Bible versions** (#10): NIV 2011 and NLT are built and working with the owner's key.
+   - After merging #36, run `refresh-verses` once from Netlify's Functions page. It should log `Not due yet`; if `BUILD_HOOK_URL` is missing, it says so.
+   - Not confirmed with API.Bible: that storing the app's passages is allowed on the Starter plan, and that "Interlude" may be left out of Psalm 68:19 (NLT).
    - The owner is looking into ESV. It is not on API.Bible, so it needs Crossway's own API.
    - ESV terms bar AI systems from processing the text: agents must use placeholder verses and never fetch or read real ESV text.
 4. **Review reminder**, then **"Which reference is this?"** (#11, parts 3 and 4). The second replaces the memory game at `/memory`, which cannot be won and is not linked from the app.
