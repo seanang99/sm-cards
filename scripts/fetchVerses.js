@@ -54,6 +54,9 @@ const toPaths = (reference) => {
   });
 };
 
+// The first verse of a psalm can come with its chapter label, which is not part of the verse.
+const withoutLabel = (entry) => ({ ...entry, text: entry.text.replace(/^Psalm \d+ /, "") });
+
 const callApi = async (apiPath, key, retry = true) => {
   const res = await fetch(`https://rest.api.bible/v1/${apiPath}`, { headers: { "api-key": key } });
   if (res.ok) {
@@ -116,7 +119,9 @@ const buildVersion = async (version, references, { siteUrls, key, getBibles, now
   const wanted = references.filter((r) => !kept[r]);
 
   try {
-    const verses = Object.fromEntries(references.filter((r) => kept[r]).map((r) => [r, kept[r]]));
+    const verses = Object.fromEntries(
+      references.filter((r) => kept[r]).map((r) => [r, withoutLabel(kept[r])])
+    );
     let copyright = stored?.info.copyright;
     if (wanted.length) {
       const bible = (await getBibles()).find(
@@ -129,7 +134,7 @@ const buildVersion = async (version, references, { siteUrls, key, getBibles, now
         const batch = wanted.slice(i, i + PARALLEL_CALLS);
         const results = await Promise.all(batch.map((r) => fetchReference(r, bible.id, key)));
         results.forEach((result, j) => {
-          verses[batch[j]] = result.entry;
+          verses[batch[j]] = withoutLabel(result.entry);
           copyright = result.copyright;
         });
       }

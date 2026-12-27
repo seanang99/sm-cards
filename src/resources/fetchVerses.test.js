@@ -95,6 +95,19 @@ test("finds the NIV by its id when its abbreviation differs", async () => {
   expect((await build()).map((b) => b.info.id)).toEqual(["NIV11"]);
 });
 
+test("removes the chapter label from the start of a psalm, stored or new", async () => {
+  mockFetch({ stored: { fetchedAt: daysAgo(1), references: ["Psalm 1:1"] } });
+  const answer = global.fetch;
+  global.fetch = jest.fn(async (url) => {
+    const res = await answer(url);
+    const body = await res.json();
+    return reply(JSON.parse(JSON.stringify(body).replace(/old| {2}new\\n text /g, "Psalm 1 Placeholder")));
+  });
+  const [niv] = await build(["Psalm 1:1", "Psalm 42:1"]);
+  expect(niv.verses["Psalm 1:1"].text).toBe("Placeholder");
+  expect(niv.verses["Psalm 42:1"].text).toBe("Placeholder");
+});
+
 test("leaves out a version the account does not have", async () => {
   mockFetch({ abbreviations: ["NLT"] });
   expect((await build()).map((b) => b.info.id)).toEqual(["NLT"]);
