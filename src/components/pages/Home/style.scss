@@ -19,3 +19,23 @@
   max-width: 1120px;
   margin: 0.75rem auto 1rem;
 }
+
+.version-message,
+.version-copyright {
+  max-width: 1120px;
+  color: $soft;
+}
+
+.version-message {
+  margin: 0.75rem auto;
+}
+
+.version-copyright {
+  margin: 0 auto;
+  padding: 0 1rem 1rem;
+  font-size: 0.8125rem;
+
+  a {
+    color: $teal;
+  }
+}

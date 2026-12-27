@@ -1,18 +1,31 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Cards from "../../Cards";
 import TestMode from "../../TestMode";
 import NavBar from "../../NavBar";
 import Footer from "../../Footer/Footer";
 import ScrollToTop from "../../ScrollToTop";
 import useVerseSelection from "../../../hooks/useVerseSelection";
+import useBibleVersion from "../../../hooks/useBibleVersion";
+import { trackViews } from "../../../utils/trackViews";
 import "./style.scss";
 
 const HomePage = () => {
   const [testMode, setTestMode] = useState(false);
-  const { verses, selectedIds, selectVerses } = useVerseSelection();
+  const { verses: selectedVerses, selectedIds, selectVerses } = useVerseSelection();
+  const { versions, version, loading, failedId, chooseVersion, toVersion } = useBibleVersion();
+  const verses = useMemo(() => selectedVerses.map(toVersion), [selectedVerses, toVersion]);
   const [cardIndex, setCardIndex] = useState(0);
-  // Test mode answers by verse id, kept here so they survive leaving test mode.
+  // Test mode answers by version, then verse id. Kept here so they survive leaving test mode.
   const [answers, setAnswers] = useState({});
+
+  const shownTokens = (testMode ? [verses[cardIndex]] : verses)
+    .flatMap((v) => v.fumsTokens || [])
+    .join(" ");
+  useEffect(() => {
+    if (shownTokens) {
+      trackViews(shownTokens.split(" "));
+    }
+  }, [shownTokens]);
 
   const handleSelectionChange = (ids) => {
     selectVerses(ids);
@@ -28,17 +41,31 @@ const HomePage = () => {
           setTestMode={setTestMode}
           selectedIds={selectedIds}
           onSelectionChange={handleSelectionChange}
+          versions={versions}
+          versionId={version.id}
+          onVersionChange={chooseVersion}
         />
       </header>
 
       <div className="page-body">
-        {testMode ? (
+        {failedId ? (
+          <p className="version-message" role="alert">
+            {failedId} could not be loaded, so you are seeing {version.id}.
+          </p>
+        ) : null}
+        {loading ? (
+          <p className="version-message" role="status">
+            Loading verses…
+          </p>
+        ) : testMode ? (
           <TestMode
             verses={verses}
             index={cardIndex}
             onIndexChange={setCardIndex}
-            answers={answers}
-            onAnswersChange={setAnswers}
+            answers={answers[version.id] || {}}
+            onAnswersChange={(update) =>
+              setAnswers((all) => ({ ...all, [version.id]: update(all[version.id] || {}) }))
+            }
           />
         ) : (
           <div className="study-grid">
@@ -56,6 +83,12 @@ const HomePage = () => {
       </div>
       {/* Would cover the Check button in test mode, where only one card shows. */}
       {testMode ? <></> : <ScrollToTop />}
+      {version.copyright ? (
+        <p className="version-copyright">
+          {version.copyright} Text from <a href="https://api.bible">API.Bible</a>, which counts
+          verse views anonymously.
+        </p>
+      ) : null}
       <Footer />
     </div>
   );

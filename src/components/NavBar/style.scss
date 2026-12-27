@@ -52,6 +52,17 @@
   }
 }
 
+.version-select {
+  min-height: 40px;
+  padding: 0 0.4rem;
+  border: 1px solid $teal;
+  border-radius: 10px;
+  background: #fff;
+  color: $teal;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
 .pack-selector-btn {
   min-height: 40px;
   border-radius: 10px;
@@ -62,17 +73,37 @@
 
 @media screen and (max-width: 420px) {
   .nav-bar__right {
-    gap: 0.5rem;
+    gap: 0.4rem;
   }
 
   .mode-switch button {
-    padding: 0 0.7rem;
+    padding: 0 0.6rem;
+  }
+
+  .version-select {
+    padding: 0;
   }
 
   .pack-selector-btn {
     max-width: 150px;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+}
+
+// The narrowest phones need the whole bar for the controls.
+@media screen and (max-width: 380px) {
+  .navbar.fixed-top .navbar-brand {
+    display: none;
+  }
+
+  .nav-bar__right {
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .pack-selector-btn {
+    padding: 0 0.4rem;
   }
 }
 

@@ -1,8 +1,8 @@
 # Handoff: sm-cards
 
-Last updated: 2026-12-25. State: all of today's work is merged to `main` (HEAD `ea27cc2`, PR #34). **Next session starts with Randomise (#11, part 1).**
+Last updated: 2026-12-27. State: NIV 2011 and NLT (#10) are built on `feat/10-bible-versions` and need the owner's API.Bible key before they show. Sections 1 and 2 describe 2026-12-25.
 
-## 1. Done today
+## 1. Done on 2026-12-25
 - **#28 Test mode** (PR #30): split page with the reference and hints beside the answer. Title and verse graded separately. Mistakes hidden until Check, unless "Show mistakes as I type" is on. Hint counter. `<` / `>` and arrow-key navigation. Answers kept when moving between verses. Clear/Check stay above the phone keyboard.
 - **Study mode and top bar** (PR #31, reached `main` through #33): new cards, Study / Test control, shared colours and typefaces.
 - **#32 Pack selector** (PR #33): starter packs first, the rest behind "Show more packs". Tick a pack, topic or verse. Search covers references, titles, topics and pack names, not verse text. The selection is remembered on the device; first-time visitors start with 5 Assurances.
@@ -29,7 +29,7 @@ Last updated: 2026-12-25. State: all of today's work is merged to `main` (HEAD `
 - Cards grow downwards for long verses; nothing scrolls inside a card.
 - Up to 8 verses show status dots; larger sets use a "Go to verse" menu, because dots do not fit on a phone.
 - The app stays completely non-commercial. The free Bible API plans depend on it.
-- New Bible versions are fetched at runtime, not stored as flat files, because the repo is public (#10).
+- NIV 2011 and NLT come from API.Bible as files made at build time, never committed, because the repo is public (#10). See "Bible versions" in `ARCHITECTURE.md`.
 - Testing modes must help memorising: no points or leaderboards, and trivia games (#12) wait.
 - Matching picks the most matches, then the most exact ones, then the earliest words.
 - Typo tolerance: words of 1-2 letters must be exact, 3-5 letters allow 1 edit, longer words 2.
@@ -44,13 +44,11 @@ Last updated: 2026-12-25. State: all of today's work is merged to `main` (HEAD `
 - macOS `sed -i` needs a suffix argument.
 
 ## 6. What comes next
-Details are in the issues; #10 and #11 were rewritten today.
+Details are in the issues.
 1. **Randomise** (#11, part 1): a "Shuffle verses" switch in Test options. Ready to build. Answers are already stored by verse id, so they follow the verse when the order changes.
 2. **Missing words** (#11, part 2): agree a mock-up with the owner first, as was done for test mode and the pack selector.
-3. **Bible versions** (#10): NIV 2011 and NLT through API.Bible, then ESV through Crossway.
-   - Starts with the owner creating the API.Bible and ESV accounts. **Remind them when this work begins.**
-   - The owner also needs to decide on API.Bible's usage tracking (FUMS).
-   - `.env` is tracked in git. Fix that before any key exists.
+3. **Bible versions** (#10): NIV 2011 and NLT are built, but only tested with placeholder text. Once the key is in Netlify, check the build log and the real text.
+   - The owner is looking into ESV. It is not on API.Bible, so it needs Crossway's own API.
    - ESV terms bar AI systems from processing the text: agents must use placeholder verses and never fetch or read real ESV text.
 4. **Review reminder**, then **"Which reference is this?"** (#11, parts 3 and 4). The second replaces the memory game at `/memory`, which cannot be won and is not linked from the app.
 

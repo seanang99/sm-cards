@@ -19,6 +19,7 @@
   },
   "scripts": {
     "start": "BROWSER=none WDS_SOCKET_PORT=0 react-scripts start",
+    "prebuild": "node scripts/fetchVerses.js",
     "build": "react-scripts build",
     "test": "react-scripts test",
     "test:e2e": "playwright test",
