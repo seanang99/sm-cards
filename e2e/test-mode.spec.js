@@ -205,6 +205,6 @@ test("large packs use a menu to jump between verses", async ({ page }) => {
   await menu.selectOption({ index: 9 });
   await expect(page.getByText(/^10 \/ \d+$/)).toBeVisible();
   await expect(menu.locator("option").nth(9)).toContainText(
-    (await heading(page).innerText()).replace(" NIV84", "")
+    (await heading(page).innerText()).replace(/\s*NIV84$/, "")
   );
 });

@@ -20,28 +20,14 @@
   margin: 0.75rem auto 1rem;
 }
 
-// Beside the reference on study and test cards.
+// In the top right corner of study and test cards.
 .version-tag {
   font: 600 0.875rem $sans;
   white-space: nowrap;
 }
 
-.version-message,
-.version-copyright {
-  max-width: 1120px;
-  color: $soft;
-}
-
 .version-message {
+  max-width: 1120px;
   margin: 0.75rem auto;
-}
-
-.version-copyright {
-  margin: 0 auto;
-  padding: 0 1rem 1rem;
-  font-size: 0.8125rem;
-
-  a {
-    color: $teal;
-  }
+  color: $soft;
 }

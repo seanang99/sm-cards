@@ -82,6 +82,20 @@ test("a verse kept in KJV is labelled KJV until another version is chosen", asyn
   await expect(page.getByRole("heading", { name: "1 Thessalonians 5:17 NLT" })).toBeVisible();
 });
 
+test("a stalled download is tried again without switching version", async ({ page }) => {
+  await mockVersions(page);
+  let requests = 0;
+  await page.route("**/verses/NLT.json", (r) => {
+    requests += 1;
+    // The first request never gets an answer.
+    return requests === 1 ? undefined : r.fallback();
+  });
+  await page.goto("/");
+  await versionSelect(page).selectOption("NLT");
+  await expect(page.getByText("Loading verses")).toBeVisible();
+  await expect(firstCard(page)).toContainText("NLT placeholder text", { timeout: 10000 });
+});
+
 test("falls back to NIV84 with a message when a version cannot be loaded", async ({ page }) => {
   await mockVersions(page, { nltStatus: 500 });
   await page.goto("/");

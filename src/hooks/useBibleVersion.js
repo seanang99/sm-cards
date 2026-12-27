@@ -7,12 +7,29 @@ const NIV84 = { id: "NIV84", name: "New International Version (1984)" };
 // API.Bible does not allow showing text stored for longer than this.
 const MAX_AGE = 30 * 24 * 60 * 60 * 1000;
 
-const getJson = async (file) => {
-  const res = await fetch(`${process.env.PUBLIC_URL}/verses/${file}`);
-  if (!res.ok) {
-    throw new Error(`${file}: ${res.status}`);
+// A request can stall without ever failing, so give up and try once more. The
+// second wait is longer, for slow connections.
+const TIMEOUTS = [5000, 20000];
+
+const getJson = async (file, attempt = 0) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUTS[attempt]);
+  try {
+    const res = await fetch(`${process.env.PUBLIC_URL}/verses/${file}`, {
+      signal: controller.signal,
+    });
+    if (!res.ok) {
+      throw new Error(`${file}: ${res.status}`);
+    }
+    return await res.json();
+  } catch (error) {
+    if (attempt + 1 < TIMEOUTS.length) {
+      return getJson(file, attempt + 1);
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
   }
-  return res.json();
 };
 
 /**

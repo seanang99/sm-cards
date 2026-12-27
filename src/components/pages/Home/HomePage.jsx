@@ -84,13 +84,7 @@ const HomePage = () => {
       </div>
       {/* Would cover the Check button in test mode, where only one card shows. */}
       {testMode ? <></> : <ScrollToTop />}
-      {version.copyright ? (
-        <p className="version-copyright">
-          {version.copyright} Text from <a href="https://api.bible">API.Bible</a>, which counts
-          verse views anonymously.
-        </p>
-      ) : null}
-      <Footer />
+      <Footer copyright={version.copyright} />
     </div>
   );
 };
