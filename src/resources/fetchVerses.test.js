@@ -43,6 +43,7 @@ test("every reference in the app can be looked up", () => {
   });
   expect(toPaths("Psalm 143:8, 10")).toEqual(["verses/PSA.143.8", "verses/PSA.143.10"]);
   expect(toPaths("Hebrews 11:36-38a")).toEqual(["passages/HEB.11.36-HEB.11.38"]);
+  expect(toPaths("Acts 2:42-47")).toEqual(["verses/ACT.2.42", "verses/ACT.2.47"]);
   expect(() => toPaths("Nowhere 1:1")).toThrow("Unknown reference");
 });
 
@@ -95,17 +96,23 @@ test("finds the NIV by its id when its abbreviation differs", async () => {
   expect((await build()).map((b) => b.info.id)).toEqual(["NIV11"]);
 });
 
-test("removes the chapter label from the start of a psalm, stored or new", async () => {
+test("removes psalm labels and closing directions, stored or new", async () => {
   mockFetch({ stored: { fetchedAt: daysAgo(1), references: ["Psalm 1:1"] } });
   const answer = global.fetch;
   global.fetch = jest.fn(async (url) => {
     const res = await answer(url);
     const body = await res.json();
-    return reply(JSON.parse(JSON.stringify(body).replace(/old| {2}new\\n text /g, "Psalm 1 Placeholder")));
+    return reply(JSON.parse(JSON.stringify(body).replace(/old| {2}new\\n text /g, "Psalm 1 Placeholder Interlude")));
   });
   const [niv] = await build(["Psalm 1:1", "Psalm 42:1"]);
   expect(niv.verses["Psalm 1:1"].text).toBe("Placeholder");
   expect(niv.verses["Psalm 42:1"].text).toBe("Placeholder");
+});
+
+test("shortens Acts 2:42-47, replacing a stored full passage", async () => {
+  mockFetch({ stored: { fetchedAt: daysAgo(1), references: ["Acts 2:42-47"] } });
+  const [niv] = await build(["Acts 2:42-47"]);
+  expect(niv.verses["Acts 2:42-47"]).toEqual({ text: "new text ...new text", fumsTokens: ["n", "n"] });
 });
 
 test("leaves out a version the account does not have", async () => {

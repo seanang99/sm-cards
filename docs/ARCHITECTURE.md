@@ -78,6 +78,8 @@ NIV 1984 is in `resources/memoryVerses.json`. NIV 2011 and NLT are licensed text
 
 Netlify environment variables: `API_BIBLE_KEY`, and `BUILD_HOOK_URL` (a Netlify build hook for `main`).
 
+An entry in `memoryVerses.json` with a `version` (two are KJV) shows that label instead of NIV84.
+
 API.Bible text may not be cut, so half verses such as `2 Chronicles 16:9a` show the whole verse in these versions.
 
 ## Data Model

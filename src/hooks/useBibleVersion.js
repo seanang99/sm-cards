@@ -66,7 +66,8 @@ const useBibleVersion = () => {
             verse: text[verse.reference].text,
             fumsTokens: text[verse.reference].fumsTokens,
           }
-        : { ...verse, version: NIV84.id },
+        : // A few verses in memoryVerses.json are marked as another version.
+          { version: NIV84.id, ...verse },
     [text, chosenId]
   );
 

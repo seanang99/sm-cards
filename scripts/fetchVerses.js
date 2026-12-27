@@ -41,10 +41,13 @@ const BOOK_IDS = {
   Revelation: "REV",
 };
 
+// Passages whose NIV 1984 text skips verses with "...": fetch only the verses it has.
+const SHORTENED = { "Acts 2:42-47": "Acts 2:42,47" };
+
 // "Psalm 119:9,11" needs two lookups. Half verses such as "9a" become the whole
 // verse, because API.Bible does not allow its text to be cut.
 const toPaths = (reference) => {
-  const [, book, chapter, verses] = /^(.+) (\d+):(.+)$/.exec(reference) || [];
+  const [, book, chapter, verses] = /^(.+) (\d+):(.+)$/.exec(SHORTENED[reference] || reference) || [];
   if (!BOOK_IDS[book]) {
     throw new Error(`Unknown reference "${reference}"`);
   }
@@ -54,8 +57,12 @@ const toPaths = (reference) => {
   });
 };
 
-// The first verse of a psalm can come with its chapter label, which is not part of the verse.
-const withoutLabel = (entry) => ({ ...entry, text: entry.text.replace(/^Psalm \d+ /, "") });
+// Psalms can come with a chapter label ("Psalm 42") or a closing musical direction
+// ("Interlude"), which are not words to memorise.
+const withoutLabels = (entry) => ({
+  ...entry,
+  text: entry.text.replace(/^Psalm \d+ | Interlude$/g, ""),
+});
 
 const callApi = async (apiPath, key, retry = true) => {
   const res = await fetch(`https://rest.api.bible/v1/${apiPath}`, { headers: { "api-key": key } });
@@ -84,7 +91,10 @@ const fetchReference = async (reference, bibleId, key) => {
   }
   return {
     copyright: parts[0].copyright.trim(),
-    entry: { text: parts.map((p) => p.text).join(" "), fumsTokens: parts.map((p) => p.token) },
+    entry: {
+      text: parts.map((p) => p.text).join(SHORTENED[reference] ? " ..." : " "),
+      fumsTokens: parts.map((p) => p.token),
+    },
   };
 };
 
@@ -115,12 +125,17 @@ const buildVersion = async (version, references, { siteUrls, key, getBibles, now
   const stored = await findStoredCopy(version.id, siteUrls);
   const age = stored ? now - Date.parse(stored.info.fetchedAt) : Infinity;
   const isFresh = age < REFRESH_AFTER;
-  const kept = isFresh ? stored.verses : {};
+  // One token per lookup: a different count means the way it is looked up has changed.
+  const kept = Object.fromEntries(
+    references
+      .filter((r) => isFresh && stored.verses[r]?.fumsTokens.length === toPaths(r).length)
+      .map((r) => [r, stored.verses[r]])
+  );
   const wanted = references.filter((r) => !kept[r]);
 
   try {
     const verses = Object.fromEntries(
-      references.filter((r) => kept[r]).map((r) => [r, withoutLabel(kept[r])])
+      references.filter((r) => kept[r]).map((r) => [r, withoutLabels(kept[r])])
     );
     let copyright = stored?.info.copyright;
     if (wanted.length) {
@@ -134,7 +149,7 @@ const buildVersion = async (version, references, { siteUrls, key, getBibles, now
         const batch = wanted.slice(i, i + PARALLEL_CALLS);
         const results = await Promise.all(batch.map((r) => fetchReference(r, bible.id, key)));
         results.forEach((result, j) => {
-          verses[batch[j]] = withoutLabel(result.entry);
+          verses[batch[j]] = withoutLabels(result.entry);
           copyright = result.copyright;
         });
       }

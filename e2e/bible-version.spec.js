@@ -69,6 +69,19 @@ test("answers are checked against the chosen version and kept apart", async ({ p
   await expect(page.locator(".test-dot").first()).toHaveAttribute("aria-label", /, correct$/);
 });
 
+test("a verse kept in KJV is labelled KJV until another version is chosen", async ({ page }) => {
+  await mockVersions(page);
+  const verse = allVerses.find((v) => v.reference === "1 Thessalonians 5:17");
+  await page.addInitScript(
+    (ids) => localStorage.setItem("selectedVerseIds", ids),
+    JSON.stringify([verse.id])
+  );
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "1 Thessalonians 5:17 KJV" })).toBeVisible();
+  await versionSelect(page).selectOption("NLT");
+  await expect(page.getByRole("heading", { name: "1 Thessalonians 5:17 NLT" })).toBeVisible();
+});
+
 test("falls back to NIV84 with a message when a version cannot be loaded", async ({ page }) => {
   await mockVersions(page, { nltStatus: 500 });
   await page.goto("/");
