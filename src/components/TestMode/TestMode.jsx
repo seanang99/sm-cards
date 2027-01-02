@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Dropdown, Form } from "react-bootstrap";
 import { alignText } from "../../utils/checkSM";
 import useKeyboardInset from "../../hooks/useKeyboardInset";
+import Icon from "../Icon";
 import TestCard from "./TestCard";
 
 import "./style.scss";
@@ -83,7 +84,7 @@ const TestMode = ({ verses, index, onIndexChange, answers, onAnswersChange }) =>
         </span>
         <Dropdown align="end" autoClose="outside">
           <Dropdown.Toggle as="button" type="button" className="test-mode__options">
-            Test options
+            Test options <Icon name="chevron-down" />
           </Dropdown.Toggle>
           <Dropdown.Menu className="test-mode__menu">
             <Form.Check
@@ -122,7 +123,7 @@ const TestMode = ({ verses, index, onIndexChange, answers, onAnswersChange }) =>
           disabled={index === 0}
           onClick={() => goTo(index - 1)}
         >
-          &lt;
+          <Icon name="chevron-left" />
         </button>
         {verses.length <= MAX_DOTS ? (
           <div className="test-nav__dots">
@@ -162,7 +163,7 @@ const TestMode = ({ verses, index, onIndexChange, answers, onAnswersChange }) =>
           disabled={index === verses.length - 1}
           onClick={() => goTo(index + 1)}
         >
-          &gt;
+          <Icon name="chevron-right" />
         </button>
       </nav>
     </section>

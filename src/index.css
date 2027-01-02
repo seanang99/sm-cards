@@ -26,6 +26,15 @@ html .btn-outline-primary {
   --bs-btn-active-border-color: #0d4f4c;
 }
 
+/* Bootstrap's grey makes a switch that is off look disabled. */
+html .form-check-input:not(:checked) {
+  border-color: #52625f;
+}
+
+html .form-switch .form-check-input:not(:checked) {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%2352625f'/%3e%3c/svg%3e");
+}
+
 html .form-check-input:checked {
   border-color: #0d4f4c;
   background-color: #0d4f4c;

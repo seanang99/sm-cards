@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Modal from "react-bootstrap/Modal";
 import allVerses from "../../../resources/memoryVerses.json";
 import packGroups from "../../../resources/packs.json";
+import Icon from "../../Icon";
 import useKeyboardInset from "../../../hooks/useKeyboardInset";
 import { readStored, writeStored } from "../../../utils/storage";
 import "./style.scss";
@@ -69,7 +70,9 @@ const PackRow = ({ pack, selected, onToggle }) => {
           aria-expanded={open}
           aria-label={`Choose verses in ${pack}`}
           onClick={() => setOpen(!open)}
-        />
+        >
+          <Icon name="chevron-down" />
+        </button>
       </div>
       {open ? (
         <div className="pack-row__verses">

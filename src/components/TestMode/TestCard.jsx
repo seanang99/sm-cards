@@ -12,6 +12,27 @@ const mapWords = (text, render) => {
   ));
 };
 
+// Marks the missed words, with neighbours sharing one highlight.
+const MissedWords = ({ text, matched }) => {
+  let token = 0;
+  const runs = [];
+  text.split(/\s+/).forEach((word) => {
+    const last = runs[runs.length - 1];
+    // Punctuation on its own stays with the words before it.
+    const missed = tokenize(word).length ? !matched[token++] : Boolean(last?.missed);
+    if (last?.missed === missed) {
+      last.words.push(word);
+    } else {
+      runs.push({ missed, words: [word] });
+    }
+  });
+  return runs.map(({ missed, words }, i) => (
+    <React.Fragment key={i}>
+      {missed ? <mark>{words.join(" ")}</mark> : words.join(" ")}{" "}
+    </React.Fragment>
+  ));
+};
+
 const TypedWords = ({ statuses }) =>
   statuses.map(({ word, matched, exact }, i) => (
     <React.Fragment key={i}>
@@ -61,9 +82,7 @@ const Result = ({ name, expected, typed, quickMode }) => {
         </>
       )}
       <p className="result__text result__expected">
-        {mapWords(expected, (word, i) =>
-          expectedMatched[i] ? word : <mark>{word}</mark>
-        )}
+        <MissedWords text={expected} matched={expectedMatched} />
       </p>
     </div>
   );
