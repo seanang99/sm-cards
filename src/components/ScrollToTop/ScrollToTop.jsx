@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import Icon from "../Icon";
 import "./style.scss";
 
 const SCROLL_THRESHOLD = 300;
@@ -34,7 +35,7 @@ const ScrollToTop = () => {
       aria-label="Scroll to top"
       onClick={scrollToTop}
     >
-      &uarr;
+      <Icon name="arrow-up" />
     </button>
   );
 };

@@ -12,7 +12,7 @@ const Footer = ({ copyright }) => {
     <div className="footer">
       <div>
         <p className="description">Scripture Memory App</p>
-        <a href="https://github.com/seanang99/sm-cards">
+        <a href="https://github.com/seanang99/sm-cards" aria-label="Source code on GitHub">
           <GithubLogo className="githubLogo" />
         </a>
       </div>

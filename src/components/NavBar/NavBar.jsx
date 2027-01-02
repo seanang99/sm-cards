@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import Navbar from "react-bootstrap/Navbar";
 import Container from "react-bootstrap/Container";
 import Button from "react-bootstrap/Button";
+import Icon from "../Icon";
 import PackSelector from "./PackSelector/PackSelector";
 
 import "./style.scss";
@@ -70,7 +71,7 @@ const NavBar = (props) => {
               aria-label={`${verseCount}, change selection`}
               onClick={() => setShowPackSelector(true)}
             >
-              {verseCount} &#9662;
+              {verseCount} <Icon name="chevron-down" />
             </Button>
           </div>
         </Container>

@@ -33,7 +33,7 @@
     width: 100%;
     height: 44px;
     margin-top: 0.75rem;
-    padding: 0 0.9rem;
+    padding: 0 1rem;
     border: 1px solid $line;
     border-radius: 10px;
     background: $page;
@@ -84,7 +84,17 @@
   .modal-footer {
     flex-wrap: nowrap;
     justify-content: space-between;
-    padding: 0.6rem 1.25rem;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem;
+
+    > * {
+      margin: 0;
+    }
+
+    // Lines its text up with the rows above.
+    .pack-selector__clear {
+      margin-left: -0.5rem;
+    }
   }
 
   &__clear,
@@ -99,6 +109,10 @@
     &:disabled {
       opacity: 0.45;
     }
+  }
+
+  &__clear {
+    padding: 0 0.5rem;
   }
 
   &__apply {
@@ -154,25 +168,16 @@
     height: 52px;
     border: 0;
     background: none;
+    color: $soft;
 
-    &::before {
-      content: "";
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border: solid $soft;
-      border-width: 0 2px 2px 0;
-      transform: translateY(-3px) rotate(45deg);
-    }
-
-    &[aria-expanded="true"]::before {
-      transform: translateY(2px) rotate(-135deg);
+    &[aria-expanded="true"] .icon {
+      transform: rotate(180deg);
     }
   }
 
   &__verses {
     margin-bottom: 0.5rem;
-    padding: 0.25rem 0.9rem 0.6rem;
+    padding: 0.25rem 1rem 0.5rem;
     border-radius: 0 0 12px 12px;
     background: #e0eeeb;
 
@@ -201,7 +206,7 @@
 
     .modal-footer {
       // Extra room at the bottom for rounded corners and the home bar.
-      padding: 0.6rem 1rem 1rem;
+      padding: 0.5rem 1rem 1rem;
     }
 
     &__apply {

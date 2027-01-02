@@ -57,6 +57,12 @@ test.describe("Test mode", () => {
     await expect(page.getByTestId("result-Verse")).toContainText("Verse: correct");
   });
 
+  test("neighbouring missed words share one highlight", async ({ page }) => {
+    await answer(page, CORRECT_TITLE, CORRECT_VERSE.replace("has given us eternal", "has"));
+    await expect(page.getByTestId("result-Verse").locator("mark")).toHaveText(["given us eternal"]);
+    await expect(page.locator(".result__expected").last()).toHaveText(CORRECT_VERSE);
+  });
+
   test("Edit answer returns to the typed text", async ({ page }) => {
     await answer(page, "Wrong Title", "Wrong verse text");
     await button(page, "Edit answer").click();
